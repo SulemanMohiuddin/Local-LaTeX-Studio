@@ -1,0 +1,72 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{natbib}
+
+\title{A Demonstration Study of Queue Scheduling Strategies in a Simulated Service Desk}
+\author{Alex Morgan\\Department of Applied Studies\\Example University}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This example manuscript demonstrates a simple academic-paper structure for use
+with Local LaTeX Studio. It compares two illustrative queue-scheduling strategies
+using a small, entirely synthetic dataset. The values are invented for
+ demonstration purposes and do not represent a real experiment or publication.
+\end{abstract}
+
+\section{Introduction}
+Service systems often use scheduling rules to determine the order in which
+requests are handled. This demonstration considers two simple policies:
+first-in, first-out (FIFO) and priority-based scheduling. The purpose is to
+provide a compact example of sections, citations, equations, and tables in a
+LaTeX project.
+
+\section{Illustrative Method}
+A hypothetical service desk is simulated under two scheduling policies. The
+average waiting time is calculated as
+\begin{equation}
+    \overline{W} = \frac{1}{N}\sum_{i=1}^{N} W_i,
+    \label{eq:average-wait}
+\end{equation}
+where $W_i$ is the waiting time of request $i$ and $N$ is the number of
+requests. This equation is included to demonstrate mathematical typesetting.
+
+\section{Synthetic Results}
+Table~\ref{tab:results} contains invented values solely to demonstrate table
+formatting and cross-referencing.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Illustrative results from the fictional service-desk simulation.}
+    \label{tab:results}
+    \begin{tabular}{lcc}
+        \toprule
+        Scheduling policy & Mean waiting time (min) & Requests served \\
+        \midrule
+        FIFO & 12.4 & 100 \\
+        Priority-based & 9.8 & 100 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The synthetic values suggest a lower mean waiting time for the priority-based
+policy in this deliberately simplified example. No real-world conclusion
+should be drawn from these invented data.
+
+\section{Conclusion}
+This sample project illustrates a basic article workflow in Local LaTeX Studio,
+including a title block, abstract, sections, equation, table, and bibliography.
+Replace this text and the synthetic values with your own material when starting
+a real project.
+
+\nocite{sample2025}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
