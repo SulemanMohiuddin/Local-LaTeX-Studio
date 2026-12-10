@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local LaTeX Studio — Typeset serious research on your own machine</title>
+<meta name="description" content="A browser-based LaTeX workspace whose TeX toolchain runs in Docker on your computer. pdfLaTeX, XeLaTeX and LuaLaTeX, compile timeouts up to fifteen minutes, and files that never leave your disk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<style>
+:root{
+  --paper:#FAF9F6; --ink:#141413; --ink-2:#4A4943; --ink-3:#7C7A72;
+  --rule:#E5E3DD; --rule-2:#D6D3CA; --surface:#FFFFFF;
+  --accent:#1B5E3A; --accent-tint:#EAF1EC;
+  --obsidian:#0B0C0E; --obsidian-2:#121418; --rule-dark:#1F2228; --code-fg:#D9D6CC; --code-dim:#5E626B;
+  --serif:"Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --sans:"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --tex:KaTeX_Main, "Latin Modern Roman", "Computer Modern Serif", Georgia, serif;
+  --wrap:1280px; --gutter:clamp(20px,4vw,48px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;overflow-x:clip;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--accent);color:var(--paper)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gutter)}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.eyebrow b{color:var(--accent);font-weight:500}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.03em;line-height:1.02;margin:0}
+h2{font-size:clamp(40px,5.4vw,72px)}
+h2 em,h1 em{font-style:italic;color:var(--accent)}
+p{margin:0}
+.lede{font-size:clamp(17px,1.4vw,19px);color:var(--ink-2);max-width:56ch}
+kbd,.kbd{font-family:var(--mono);font-size:12px;border:1px solid var(--rule-2);border-bottom-width:2px;border-radius:5px;padding:1px 7px;background:var(--surface);color:var(--ink);white-space:nowrap}
+
+/* LaTeX logotype */
+.latex{font-family:var(--tex);letter-spacing:0;white-space:nowrap}
+.latex sup{font-size:.72em;vertical-align:.26em;margin-left:-.36em;margin-right:-.15em;text-transform:uppercase}
+.latex sub{font-size:1em;vertical-align:-.5ex;margin-left:-.1667em;margin-right:-.125em;text-transform:uppercase}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border-radius:999px;font-weight:500;font-size:15px;transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease),transform .25s var(--ease)}
+.btn .arr{transition:transform .3s var(--ease)}
+.btn:hover .arr{transform:translateX(3px)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary:hover{background:var(--accent)}
+.btn-ghost{border:1px solid var(--rule-2);background:transparent}
+.btn-ghost:hover{border-color:var(--ink)}
+.btn-sm{height:36px;padding:0 15px;font-size:14px}
+
+/* Header */
+.hdr{position:sticky;top:0;z-index:50;background:rgba(250,249,246,.86);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
+.hdr.scrolled{border-bottom-color:var(--rule)}
+.hdr .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:24px}
+.wordmark{display:flex;align-items:baseline;gap:7px;font-size:21px;line-height:1}
+.wordmark .w-serif{font-family:var(--serif);font-style:italic;letter-spacing:-.02em}
+.wordmark .latex{font-size:19px}
+.wordmark .w-mono{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--rule-2);border-radius:4px;padding:3px 6px;align-self:center}
+.nav{display:flex;gap:34px;font-size:14px;color:var(--ink-2)}
+.nav a{position:relative;padding:4px 0}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
+.nav a:hover{color:var(--ink)}
+.nav a:hover::after{transform:scaleX(1);transform-origin:left}
+@media (max-width:860px){.nav{display:none}}
+
+/* Hero */
+.hero{padding:clamp(56px,9vw,120px) 0 0}
+.hero-top{display:grid;grid-template-columns:1.7fr 1fr;gap:clamp(32px,5vw,80px);align-items:end}
+.hero h1{font-size:clamp(46px,6.6vw,100px);line-height:.96}
+.hero-meta{display:flex;flex-direction:column;gap:28px;padding-bottom:10px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.status-row{display:flex;flex-wrap:wrap;gap:8px 20px;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:1px;box-shadow:0 0 0 0 rgba(27,94,58,.4);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(27,94,58,.35)}70%{box-shadow:0 0 0 7px rgba(27,94,58,0)}100%{box-shadow:0 0 0 0 rgba(27,94,58,0)}}
+@media (max-width:900px){.hero-top{grid-template-columns:1fr;align-items:start}}
+
+/* Studio (signature component) */
+.studio-wrap{margin-top:clamp(48px,6vw,80px);position:relative}
+.studio-wrap::before{content:"";position:absolute;left:calc(-1 * var(--gutter));right:calc(-1 * var(--gutter));top:44px;border-top:1px solid var(--rule);z-index:-1}
+.studio{border:1px solid var(--rule-2);border-radius:14px;background:var(--surface);overflow:hidden}
+.studio-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 14px 0 6px;border-bottom:1px solid var(--rule);height:52px;background:var(--surface)}
+.tabs{display:flex;position:relative;height:100%;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;padding:0 16px;font-size:14px;color:var(--ink-3);height:100%;white-space:nowrap;transition:color .2s}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink)}
+.tab-ind{position:absolute;bottom:-1px;height:2px;background:var(--ink);transition:left .4s var(--ease),width .4s var(--ease)}
+.bar-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.seg{display:flex;border:1px solid var(--rule-2);border-radius:8px;padding:2px;gap:2px}
+.seg button{font-family:var(--mono);font-size:11.5px;padding:5px 9px;border-radius:6px;color:var(--ink-3);transition:background .2s,color .2s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.compile{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:8px;background:var(--accent);color:#fff;font-size:13.5px;font-weight:500;transition:filter .2s,transform .2s}
+.compile:hover{filter:brightness(1.15)}
+.compile:active{transform:translateY(1px)}
+.compile svg{transition:transform .6s var(--ease)}
+.compile.busy svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.studio-body{display:grid;grid-template-columns:200px minmax(0,1.05fr) minmax(0,1fr);height:clamp(520px,62vh,640px)}
+.tree{border-right:1px solid var(--rule-dark);background:var(--obsidian);color:#9EA2AA;font-family:var(--mono);font-size:12.5px;padding:18px 0;overflow:auto}
+.tree .tlabel{padding:0 18px 10px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--code-dim)}
+.tree .f{padding:5px 18px;display:flex;gap:9px;align-items:center;white-space:nowrap}
+.tree .f.on{background:#16191E;color:#EDEBE4;box-shadow:inset 2px 0 0 #3E9A68}
+.tree .f.ind{padding-left:34px}
+.tree svg{flex-shrink:0;opacity:.7}
+.code{background:var(--obsidian);color:var(--code-fg);font-family:var(--mono);font-size:13px;line-height:1.72;overflow:auto;padding:18px 0;counter-reset:ln;border-right:1px solid var(--rule-dark)}
+.code .ln{display:block;padding:0 22px 0 0;white-space:pre;min-height:1.72em}
+.code .ln::before{counter-increment:ln;content:counter(ln);display:inline-block;width:46px;padding-right:18px;text-align:right;color:#3B3F47;user-select:none}
+.code .ln:hover{background:#111317}
+.tk-cmd{color:#7FC49B}.tk-env{color:#E6C98F}.tk-math{color:#C9B6E4}.tk-com{color:var(--code-dim);font-style:italic}.tk-br{color:#6F747D}
+.code .caret{display:inline-block;width:7px;height:1.15em;background:#7FC49B;vertical-align:-.2em;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.preview{background:#EFEDE7;overflow:auto;position:relative;padding:28px}
+.preview .progress{position:sticky;top:-28px;margin:-28px -28px 26px;height:2px;background:transparent;overflow:hidden;z-index:2}
+.preview .progress i{display:block;height:100%;width:0;background:var(--accent)}
+.preview.compiling .progress i{animation:prog 1.05s var(--ease) forwards}
+@keyframes prog{0%{width:0}60%{width:72%}100%{width:100%}}
+.sheet{container-type:inline-size;background:#fff;border:1px solid #DDDAD2;margin:0 auto;max-width:560px;transition:opacity .35s var(--ease),transform .45s var(--ease)}
+.preview.compiling .sheet{opacity:.25;transform:translateY(4px)}
+.studio-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--rule);padding:0 16px;height:42px;font-family:var(--mono);font-size:12px;color:var(--ink-3);background:var(--surface)}
+.studio-foot button{display:flex;align-items:center;gap:8px;color:var(--ink-2);min-width:0}
+.studio-foot button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio-foot .ok{color:var(--accent)}
+.studio-foot .chev{transition:transform .3s var(--ease);flex-shrink:0}
+.studio-foot[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.logpane{max-height:0;overflow:hidden;transition:max-height .45s var(--ease);background:var(--obsidian);border-top:1px solid var(--rule-dark)}
+.logpane.open{max-height:260px}
+.logpane pre{margin:0;padding:16px 20px;font-family:var(--mono);font-size:12px;line-height:1.75;color:#A6AAB2;overflow:auto;max-height:260px}
+.logpane .l-ok{color:#7FC49B}.logpane .l-cmd{color:#EDEBE4}
+.studio-note{margin-top:14px;font-size:13px;color:var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (max-width:1080px){.studio-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tree{display:none}}
+@media (max-width:760px){
+  .studio-body{grid-template-columns:1fr;height:auto}
+  .code{max-height:340px;font-size:12px}
+  .code .ln::before{width:34px;padding-right:12px}
+  .preview{max-height:560px;padding:18px}
+  .preview .progress{top:-18px;margin:-18px -18px 18px}
+  .studio-bar{height:auto;flex-direction:column;align-items:stretch;padding:0}
+  .tabs{height:48px;border-bottom:1px solid var(--rule)}
+  .bar-right{padding:10px 12px;justify-content:space-between}
+}
+
+/* Typeset page (shared by hero + gallery) */
+.pg{font-family:var(--tex);color:#111;font-size:max(9.5px,2.42cqw);line-height:1.38;padding:9% 10% 10%;text-align:justify;hyphens:auto}
+.pg .t-title{text-align:center;font-size:1.44em;line-height:1.2;margin:0 0 .9em}
+.pg .t-auth{text-align:center;font-size:1.05em;line-height:1.35;margin-bottom:.35em}
+.pg .t-date{text-align:center;margin-bottom:1.6em;font-size:1.05em}
+.pg .abs{margin:0 6% 1.4em;font-size:.92em}
+.pg .abs h6{font:inherit;font-weight:700;text-align:center;margin:0 0 .35em;font-size:1em}
+.pg h4{font:inherit;font-weight:700;font-size:1.2em;margin:1.25em 0 .55em;text-align:left}
+.pg h5{font:inherit;font-weight:700;font-size:1.04em;margin:1.1em 0 .45em;text-align:left}
+.pg h4 span,.pg h5 span{margin-right:1em}
+.pg p{margin:0 0 .5em;text-indent:1.5em}
+.pg p.ni{text-indent:0}
+.pg .eq{display:flex;align-items:center;justify-content:center;position:relative;margin:.7em 0}
+.pg .eq .n{position:absolute;right:0}
+.pg table{border-collapse:collapse;margin:.6em auto 1em;font-size:.95em}
+.pg caption{caption-side:top;margin-bottom:.5em;font-size:.95em;text-align:left;padding:0 8%}
+.pg th,.pg td{padding:.18em .9em;text-align:center;font-weight:400}
+.pg th:first-child,.pg td:first-child{text-align:left}
+.pg thead tr{border-top:1.4px solid #111;border-bottom:.7px solid #111}
+.pg tbody tr:last-child{border-bottom:1.4px solid #111}
+.pg .refs{font-size:.9em}
+.pg .refs p{text-indent:-1.5em;padding-left:1.5em}
+.pg .thm{margin:.7em 0}
+.pg .thm b{font-weight:700}
+.pg .qed{float:right}
+.pg .chap{font-size:1.4em;font-weight:700;margin:1.2em 0 .3em}
+.pg .chap-t{font-size:2em;font-weight:700;margin:0 0 1.2em;line-height:1.1}
+.pg figure{margin:1em 0;text-align:center}
+.pg figcaption{font-size:.92em;margin-top:.5em}
+.pg .cite{color:#111}
+.pg .m{white-space:nowrap}
+.pg .katex{font-size:1.06em}
+
+/* Strip */
+.strip{margin-top:clamp(80px,10vw,140px);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.strip ul{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(5,1fr)}
+.strip li{padding:26px 20px;border-left:1px solid var(--rule);display:flex;flex-direction:column;gap:6px}
+.strip li:first-child{border-left:0;padding-left:0}
+.strip .k{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.strip .v{font-family:var(--serif);font-size:24px;letter-spacing:-.02em;line-height:1.15}
+@media (max-width:980px){.strip ul{grid-template-columns:repeat(2,1fr)}.strip li{border-left:0;border-top:1px solid var(--rule);padding-left:0}.strip li:nth-child(-n+2){border-top:0}.strip li:nth-child(even){border-left:1px solid var(--rule);padding-left:20px}.strip li:last-child{grid-column:1/-1;border-left:0;padding-left:0}}
+
+/* Sections */
+section.sec{padding:clamp(96px,11vw,160px) 0}
+.sec-head{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(24px,5vw,80px);align-items:end;margin-bottom:clamp(48px,6vw,80px)}
+.sec-head .eyebrow{margin-bottom:22px}
+@media (max-width:860px){.sec-head{grid-template-columns:1fr}}
+
+/* Bento */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:22px;transition:border-color .3s var(--ease)}
+.card:hover{border-color:var(--rule-2)}
+.card h3{font-size:30px;line-height:1.08}
+.card p{color:var(--ink-2);font-size:15px}
+.card .meta{display:flex;justify-content:space-between;align-items:center}
+.card .num{font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+.c7{grid-column:span 7}.c5{grid-column:span 5}.c4{grid-column:span 4}.c8{grid-column:span 8}
+@media (max-width:1000px){.c7,.c5,.c4,.c8{grid-column:span 6}.c-wide{grid-column:1/-1}}
+@media (max-width:680px){.c7,.c5,.c4,.c8{grid-column:1/-1}.card{padding:22px}}
+.mock{border:1px solid var(--rule);border-radius:9px;background:var(--paper);padding:18px;font-size:13px}
+.mock.dark{background:var(--obsidian);border-color:var(--rule-dark);color:#A6AAB2;font-family:var(--mono);font-size:12px;line-height:1.75}
+/* timeout */
+.to-read{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
+.to-read .big{font-family:var(--serif);font-size:clamp(52px,6vw,76px);letter-spacing:-.04em;line-height:1}
+.to-read .big small{font-size:.38em;color:var(--ink-3);letter-spacing:0;margin-left:6px}
+.to-read .sub{font-family:var(--mono);font-size:12px;color:var(--ink-3);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--ink) var(--p,28%),var(--rule-2) var(--p,28%))}
+input[type=range]::-moz-range-track{height:2px;background:var(--rule-2)}
+input[type=range]::-moz-range-progress{height:2px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface);border:1.5px solid var(--ink);margin-top:-8px;transition:transform .2s}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--surface);border:1.5px solid var(--ink)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:4px}
+.to-hint{margin-top:16px;font-size:13px;color:var(--ink-2);border-top:1px dashed var(--rule-2);padding-top:14px;min-height:3.4em}
+/* engines */
+.engines{display:flex;flex-direction:column;border-top:1px solid var(--rule)}
+.eng{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--rule);text-align:left;transition:padding .3s var(--ease)}
+.eng .nm{font-weight:600;font-size:15px}
+.eng .fl{font-family:var(--mono);font-size:12px;color:var(--ink-3);align-self:center}
+.eng .ds{grid-column:1/-1;color:var(--ink-2);font-size:14px;max-height:0;overflow:hidden;opacity:0;transition:max-height .4s var(--ease),opacity .3s}
+.eng[aria-expanded="true"] .ds{max-height:80px;opacity:1}
+.eng[aria-expanded="true"] .fl{color:var(--accent)}
+.eng:hover .nm{color:var(--accent)}
+/* log */
+.mock .err{color:#EDEBE4}
+.mock .err u{text-decoration-color:#E6C98F;text-underline-offset:3px}
+.mock .dim{color:#5E626B}
+.mock .okc{color:#7FC49B}
+/* file tree */
+.ws{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ws .mock{font-family:var(--mono);font-size:12.5px;line-height:1.9}
+.ws .row{display:flex;gap:8px;align-items:center;color:var(--ink-2)}
+.ws .row.in{padding-left:18px}
+.ws .row.sel{color:var(--ink);font-weight:500}
+.ws .lbl{font-family:var(--sans);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.field{border:1px solid var(--rule-2);border-radius:6px;padding:6px 10px;background:var(--surface);font-family:var(--mono);font-size:12px;margin-bottom:12px}
+.drop{border:1px dashed var(--rule-2);border-radius:6px;padding:12px;text-align:center;font-family:var(--sans);font-size:12.5px;color:var(--ink-3)}
+@media (max-width:520px){.ws{grid-template-columns:1fr}}
+/* pdf mini */
+.pdfmini{display:flex;gap:14px;align-items:stretch}
+.pdfmini .pp{flex:1;aspect-ratio:1/1.3;background:#fff;border:1px solid var(--rule);border-radius:3px;padding:14% 12%;display:flex;flex-direction:column;gap:6%}
+.pdfmini .pp i{display:block;height:3px;background:#DCD9D1;border-radius:2px}
+.pdfmini .pp i.t{height:5px;width:70%;margin:0 auto 6%;background:#9A978E}
+.pdfmini .pp i.s{width:40%;background:#9A978E}
+.dl{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--ink-2);border-top:1px solid var(--rule);padding-top:12px}
+.dl .go{color:var(--accent)}
+/* zip */
+.ziplist{font-family:var(--mono);font-size:12.5px;line-height:1.9;color:var(--ink-2)}
+.ziplist s{color:var(--ink-3);text-decoration-color:var(--ink-3)}
+.ziplist .tag{font-size:10.5px;border:1px solid var(--rule-2);border-radius:4px;padding:0 5px;margin-left:6px;color:var(--ink-3)}
+
+/* Gallery */
+.gal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.thumb{text-align:left;display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid var(--rule);border-radius:12px;background:var(--surface);transition:border-color .3s var(--ease),transform .4s var(--ease)}
+.thumb:hover{border-color:var(--rule-2);transform:translateY(-2px)}
+.thumb[aria-selected="true"]{border-color:var(--ink)}
+.thumb .frame{background:#EFEDE7;border-radius:6px;padding:12px;aspect-ratio:4/4.6;overflow:hidden;display:flex;align-items:flex-start;justify-content:center}
+.thumb .sheet{width:100%;max-width:none;pointer-events:none}
+.thumb .pg{font-size:2.42cqw}
+.thumb .sheet.land{margin-top:22%}
+.thumb .cap{display:flex;flex-direction:column;gap:4px}
+.thumb .cap b{font-family:var(--serif);font-weight:400;font-size:22px;letter-spacing:-.02em;line-height:1.1}
+.thumb .cap span{font-family:var(--mono);font-size:11px;color:var(--ink-3);white-space:nowrap}
+.detail{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);border:1px solid var(--rule);border-radius:12px;background:var(--surface);overflow:hidden}
+.detail .dv{background:#EFEDE7;padding:clamp(18px,3vw,36px);border-right:1px solid var(--rule);display:flex;align-items:center;justify-content:center;min-height:420px}
+.detail .dv .sheet{width:100%;max-width:470px}
+.detail .di{padding:clamp(22px,3vw,40px);display:flex;flex-direction:column;gap:20px;min-width:0}
+.detail h3{font-size:clamp(32px,3.4vw,44px)}
+.detail .pk{display:flex;flex-wrap:wrap;gap:6px}
+.detail .pk span{font-family:var(--mono);font-size:11.5px;border:1px solid var(--rule);border-radius:5px;padding:2px 8px;color:var(--ink-2);background:var(--paper)}
+.detail pre{margin:0;background:var(--obsidian);color:var(--code-fg);border-radius:9px;padding:16px 18px;font-family:var(--mono);font-size:12px;line-height:1.7;overflow:auto;max-height:240px}
+.detail .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:auto}
+.detail .note{font-size:13px;color:var(--ink-3)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--rule-2);color:var(--ink-2);width:max-content}
+.badge.on{border-color:var(--accent);color:var(--accent);background:var(--accent-tint)}
+.slides .pg{padding:0;text-align:left}
+.slide{aspect-ratio:16/9;display:flex;flex-direction:column}
+.slide .sh{background:#23373B;color:#fff;padding:3.2% 5%;font-size:1.5em}
+.slide .sb{padding:4% 6%;flex:1;font-size:1.25em}
+.slide ul{margin:.3em 0 0;padding-left:1.2em}
+.slide li{margin:.35em 0}
+.slide .sf{display:flex;justify-content:space-between;padding:1.6% 4%;font-size:.75em;color:#666}
+@media (max-width:1000px){.gal-grid{grid-template-columns:repeat(4,minmax(220px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.thumb{scroll-snap-align:start}.detail{grid-template-columns:1fr}.detail .dv{border-right:0;border-bottom:1px solid var(--rule);min-height:0}}
+
+/* Workflow */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink)}
+.step{padding:34px 32px 36px 0;border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:18px}
+.step+.step{padding-left:32px}
+.step:last-child{border-right:0;padding-right:0}
+.step .sn{font-family:var(--serif);font-style:italic;font-size:64px;line-height:1;color:var(--accent);letter-spacing:-.04em}
+.step h3{font-size:34px}
+.step p{color:var(--ink-2);font-size:15px}
+.step .keys{display:flex;flex-direction:column;gap:10px;margin-top:auto;padding-top:18px;border-top:1px dashed var(--rule-2);font-size:13px;color:var(--ink-2)}
+.step .keys div{display:flex;justify-content:space-between;gap:12px;align-items:center}
+@media (max-width:900px){.steps{grid-template-columns:1fr}.step,.step+.step{padding:30px 0;border-right:0;border-bottom:1px solid var(--rule)}.step:last-child{border-bottom:0}}
+.install{margin-top:clamp(56px,7vw,96px);display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(24px,5vw,80px);align-items:start}
+.install>*{min-width:0}
+@media (max-width:900px){.install{grid-template-columns:1fr}}
+@media (max-width:420px){.seg button{padding:5px 6px;font-size:11px}.compile{padding:0 11px}.cmp{font-size:13px}}
+.compile{white-space:nowrap}
+.term{background:var(--obsidian);border-radius:12px;border:1px solid var(--rule-dark);overflow:hidden}
+.term .th{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--rule-dark);font-family:var(--mono);font-size:11.5px;color:var(--code-dim)}
+.term .th button{color:#A6AAB2;font-family:var(--mono);font-size:11.5px;border:1px solid var(--rule-dark);border-radius:6px;padding:3px 9px;transition:color .2s,border-color .2s}
+.term .th button:hover{color:#fff;border-color:#3B3F47}
+.term pre{margin:0;padding:18px 20px;font-family:var(--mono);font-size:13px;line-height:1.85;color:#A6AAB2;overflow-x:auto}
+.term .p{color:#7FC49B}.term .c{color:#EDEBE4}
+.cmp{width:100%;border-collapse:collapse;font-size:14px}
+.cmp th,.cmp td{text-align:left;padding:13px 12px 13px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.cmp thead th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:400;border-bottom-color:var(--ink)}
+.cmp td:first-child{color:var(--ink-3);width:30%}
+.cmp td:nth-child(2){color:var(--ink)}
+.cmp td:nth-child(3){color:var(--ink-2)}
+.cmp-note{margin-top:14px;font-size:13px;color:var(--ink-3)}
+
+/* Colophon */
+.colophon{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:clamp(96px,12vw,160px) 0;text-align:center;position:relative}
+.colophon .orn{font-family:var(--serif);font-size:28px;color:var(--ink-3);letter-spacing:.4em;margin-bottom:34px}
+.colophon h2{font-size:clamp(44px,7vw,96px);max-width:15ch;margin:0 auto}
+.colophon .lede{margin:26px auto 40px;text-align:center}
+.colophon .ctas{justify-content:center}
+.colophon .imprint{margin:56px auto 0;max-width:620px;font-family:var(--serif);font-style:italic;font-size:17px;color:var(--ink-3);line-height:1.5}
+
+/* Footer */
+footer{padding:72px 0 40px}
+.fgrid{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:40px;padding-bottom:56px;border-bottom:1px solid var(--rule)}
+.fgrid h6{font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0 0 18px}
+.fgrid ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--ink-2)}
+.fgrid a:hover{color:var(--ink)}
+.fgrid .about{font-size:14px;color:var(--ink-2);max-width:36ch;margin-top:16px}
+.fbot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:24px;font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+@media (max-width:860px){.fgrid{grid-template-columns:1fr 1fr}.fgrid>div:first-child{grid-column:1/-1}}
+
+/* Reveal */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);font-size:13.5px;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s var(--ease);z-index:100}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hdr" id="hdr">
+  <div class="wrap">
+    <a href="#top" class="wordmark" aria-label="Local LaTeX Studio home">
+      <span class="w-serif">Local</span>
+      <span class="latex">L<sup>a</sup>T<sub>e</sub>X</span>
+      <span class="w-mono">Studio</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#documents">Documents</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#install">Install</a>
+    </nav>
+    <a href="#install" class="btn btn-primary btn-sm">Run locally <span class="arr">→</span></a>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <p class="eyebrow rv" style="margin-bottom:28px"><b>§ 1</b>&nbsp;&nbsp;Self-hosted LaTeX workspace</p>
+        <h1 class="rv">Typeset serious research. <em>Compile it on your own machine.</em></h1>
+      </div>
+      <div class="hero-meta rv">
+        <p class="lede">A browser-based LaTeX editor whose TeX toolchain runs in Docker on your computer. No compile quota, a timeout you set yourself, and project files that never leave your disk.</p>
+        <div class="ctas">
+          <a href="#install" class="btn btn-primary">Install in one command <span class="arr">→</span></a>
+          <a href="#workflow" class="btn btn-ghost">See the workflow</a>
+        </div>
+        <div class="status-row">
+          <span><span class="dot"></span>localhost:8501</span>
+          <span>pdfLaTeX · XeLaTeX · LuaLaTeX</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="studio-wrap rv">
+      <div class="studio" id="studio">
+        <div class="studio-bar">
+          <div class="tabs" role="tablist" aria-label="Example documents" id="heroTabs">
+            <button class="tab" role="tab" aria-selected="true" data-doc="paper">Research Paper</button>
+            <button class="tab" role="tab" aria-selected="false" data-doc="math">Math Equations</button>
+            <button class="tab" role="tab" aria-selected="false" data-doc="thesis">Thesis Chapter</button>
+            <span class="tab-ind" id="tabInd"></span>
+          </div>
+          <div class="bar-right">
+            <div class="seg" role="group" aria-label="LaTeX engine" id="engSeg">
+              <button aria-pressed="true" data-eng="pdfLaTeX">pdfLaTeX</button>
+              <button aria-pressed="false" data-eng="XeLaTeX">XeLaTeX</button>
+              <button aria-pressed="false" data-eng="LuaLaTeX">LuaLaTeX</button>
+            </div>
+            <button class="compile" id="compileBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              Compile PDF
+            </button>
+          </div>
+        </div>
+        <div class="studio-body">
+          <aside class="tree" aria-label="File tree">
+            <div class="tlabel">Sample_Research_Project</div>
+            <div class="f on" id="treeMain"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg><span>main.tex</span></div>
+            <div class="f"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>references.bib</div>
+            <div class="f"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h7l2 2h9v11H3z"/></svg>figures/</div>
+            <div class="f ind"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16"/><path d="m4 16 5-5 4 4 3-3 4 4"/></svg>results.pdf</div>
+            <div class="f"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg>README_SAMPLE.txt</div>
+          </aside>
+          <div class="code" id="code" aria-label="LaTeX source" tabindex="0"></div>
+          <div class="preview" id="preview" aria-live="polite">
+            <div class="progress"><i></i></div>
+            <div class="sheet" id="sheet"></div>
+          </div>
+        </div>
+        <button class="studio-foot" id="logToggle" aria-expanded="false" aria-controls="logPane" style="width:100%">
+          <span style="display:flex;gap:10px;min-width:0"><span class="ok" id="logStatus">✓ Compilation completed successfully.</span><span id="logSummary" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></span>
+          <span style="display:flex;gap:8px;align-items:center;flex-shrink:0">Compilation log <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg></span>
+        </button>
+        <div class="logpane" id="logPane"><pre id="logText"></pre></div>
+      </div>
+      <div class="studio-note">
+        <span>Illustrative preview. The first tab is the sample project that ships with the app.</span>
+        <span class="mono" style="font-size:12px">latexmk · -halt-on-error · -file-line-error</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="strip rv" aria-label="At a glance">
+    <ul class="wrap">
+      <li><span class="k">Engines</span><span class="v">pdfLaTeX, XeLaTeX, LuaLaTeX</span></li>
+      <li><span class="k">Build</span><span class="v">latexmk with BibTeX &amp; biber</span></li>
+      <li><span class="k">Classes</span><span class="v">IEEE &amp; publisher packages bundled</span></li>
+      <li><span class="k">Timeout</span><span class="v">60 s to 15 min, your call</span></li>
+      <li><span class="k">Storage</span><span class="v">Plain folders on your disk</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="sec" id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow rv"><b>§ 2</b>&nbsp;&nbsp;Features</p>
+        <h2 class="rv">A compiler you control, <em>not one you rent.</em></h2>
+      </div>
+      <p class="lede rv">Every panel below maps to a control in the Studio. When a document grows heavy with figures, TikZ, bibliography passes and custom classes, the build runs with your machine's resources and your own time limit.</p>
+    </div>
+
+    <div class="bento">
+      <!-- Timeout -->
+      <article class="card c7 rv">
+        <div class="meta"><span class="num">01 — COMPILE TIMEOUT</span><span class="badge on">Sidebar setting</span></div>
+        <h3>Give long builds the time they need.</h3>
+        <div class="mock" style="background:var(--surface)">
+          <div class="to-read">
+            <div class="big" id="toBig">300<small>seconds</small></div>
+            <div class="sub" id="toSub">5 min 00 s<br>step: 30 s</div>
+          </div>
+          <input type="range" min="60" max="900" step="30" value="300" id="toRange" aria-label="Compile timeout in seconds">
+          <div class="ticks"><span>60</span><span>300</span><span>600</span><span>900</span></div>
+          <p class="to-hint" id="toHint">The default. Comfortable for most papers with a bibliography pass and a few figures.</p>
+        </div>
+      </article>
+
+      <!-- Engines -->
+      <article class="card c5 rv">
+        <div class="meta"><span class="num">02 — ENGINES</span></div>
+        <h3>Three engines, one dropdown.</h3>
+        <div class="engines" id="engList">
+          <button class="eng" aria-expanded="true"><span class="nm">pdfLaTeX</span><span class="fl">latexmk -pdf</span><span class="ds">The traditional default for journal templates, IEEE classes and most theses.</span></button>
+          <button class="eng" aria-expanded="false"><span class="nm">XeLaTeX</span><span class="fl">latexmk -xelatex</span><span class="ds">Native Unicode and OpenType fonts, useful for multilingual manuscripts.</span></button>
+          <button class="eng" aria-expanded="false"><span class="nm">LuaLaTeX</span><span class="fl">latexmk -lualatex</span><span class="ds">Lua scripting inside the build and modern font handling.</span></button>
+        </div>
+      </article>
+
+      <!-- Log -->
+      <article class="card c5 rv">
+        <div class="meta"><span class="num">03 — BUILD LOG</span></div>
+        <h3>Errors with a file and a line.</h3>
+        <div class="mock dark" aria-label="Example compilation log">
+<span class="dim">Run number 1 of rule 'pdflatex'</span><br>
+<span class="err"><u>./sections/method.tex:42</u>: Undefined control sequence.</span><br>
+<span class="dim">l.42 </span><span class="err">\citeyaer</span><span class="dim">{sample2025}</span><br>
+<span class="dim">! ==&gt; Fatal error occurred, no output PDF file produced!</span>
+        </div>
+        <p>Builds stop on the first error and report the exact file and line, so you aren't left scrolling a failed log. The log opens automatically when a build fails.</p>
+      </article>
+
+      <!-- Workspace -->
+      <article class="card c7 rv">
+        <div class="meta"><span class="num">04 — PROJECT WORKSPACE</span></div>
+        <h3>Bring the whole project, folders and all.</h3>
+        <div class="ws">
+          <div class="mock">
+            <div class="lbl">File tree</div>
+            <div class="row sel">▸ main.tex</div>
+            <div class="row">references.bib</div>
+            <div class="row">ieeeaccess.cls</div>
+            <div class="row">figures/</div>
+            <div class="row in">diagram_01.pdf</div>
+            <div class="row in">results.pdf</div>
+          </div>
+          <div class="mock" style="font-family:var(--sans)">
+            <div class="lbl">Upload files</div>
+            <div class="field">figures<span class="caret-l">|</span></div>
+            <div class="drop">Drop .tex, .bib, .cls, .sty and images</div>
+            <div class="lbl" style="margin-top:14px">Or import a complete project ZIP</div>
+            <div class="drop" style="border-style:solid;color:var(--ink-2)">thesis_v4.zip · structure preserved</div>
+          </div>
+        </div>
+        <p>Create as many projects as you like and switch between them in the sidebar. ZIP import rejects path traversal and symlinked entries.</p>
+      </article>
+
+      <!-- PDF -->
+      <article class="card c4 rv">
+        <div class="meta"><span class="num">05 — PREVIEW</span></div>
+        <h3>Read it before you send it.</h3>
+        <div>
+          <div class="pdfmini">
+            <div class="pp"><i class="t"></i><i style="width:50%;margin:0 auto"></i><i class="s"></i><i></i><i></i><i style="width:80%"></i><i class="s"></i><i></i><i style="width:60%"></i></div>
+            <div class="pp"><i class="s"></i><i></i><i></i><i style="width:90%"></i><i></i><i class="s"></i><i></i><i style="width:70%"></i></div>
+          </div>
+          <div class="dl"><span>main.pdf</span><span class="go">⬇ Download compiled PDF</span></div>
+        </div>
+      </article>
+
+      <!-- ZIP export -->
+      <article class="card c4 rv">
+        <div class="meta"><span class="num">06 — EXPORT</span></div>
+        <h3>Archive the source, not the cache.</h3>
+        <div class="mock ziplist">
+          main.tex<br>references.bib<br>figures/results.pdf<br>
+          <s>.latex_cache/main.aux</s><span class="tag">skipped</span><br>
+          <s>.latex_cache/main.log</s><span class="tag">skipped</span>
+        </div>
+        <p>“Prepare project ZIP” packages a clean copy for backup, review or submission.</p>
+      </article>
+
+      <!-- Docker -->
+      <article class="card c4 rv">
+        <div class="meta"><span class="num">07 — ENVIRONMENT</span></div>
+        <h3>A TeX install you can read.</h3>
+        <div class="mock dark"><span class="dim">FROM</span> ubuntu:24.04<br><span class="dim">RUN</span> apt-get install \<br>&nbsp;&nbsp;latexmk biber \<br>&nbsp;&nbsp;texlive-publishers \<br>&nbsp;&nbsp;texlive-science …</div>
+        <p>Need another package? Add it to the Dockerfile and rebuild.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- DOCUMENTS -->
+<section class="sec" id="documents" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow rv"><b>§ 3</b>&nbsp;&nbsp;Documents</p>
+        <h2 class="rv">From first draft <em>to camera-ready.</em></h2>
+      </div>
+      <p class="lede rv">One sample project is ready when you first launch the Studio. The other three are starting points for document types the bundled TeX Live handles: copy the source into a new project and compile.</p>
+    </div>
+
+    <div class="gal-grid rv" role="tablist" aria-label="Document types" id="galGrid"></div>
+    <div class="detail rv" id="galDetail" role="tabpanel">
+      <div class="dv"><div class="sheet" id="galSheet"></div></div>
+      <div class="di">
+        <span class="badge" id="galBadge"></span>
+        <h3 id="galTitle"></h3>
+        <p class="lede" id="galDesc" style="font-size:16px"></p>
+        <div class="pk" id="galPk"></div>
+        <pre id="galSrc"></pre>
+        <div class="acts">
+          <button class="btn btn-primary btn-sm" id="galCopy">Copy main.tex <span class="arr">→</span></button>
+          <a class="btn btn-ghost btn-sm" href="http://localhost:8501" target="_blank" rel="noopener">Open the Studio</a>
+          <span class="note" id="galNote"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORKFLOW -->
+<section class="sec" id="workflow" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow rv"><b>§ 4</b>&nbsp;&nbsp;Workflow</p>
+        <h2 class="rv">Write. Compile. <em>Export.</em></h2>
+      </div>
+      <p class="lede rv">Three moves, each a single control in the Studio. The first build downloads TeX Live; after that, compiling doesn't need a network connection.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step rv">
+        <span class="sn">i.</span>
+        <h3>Write in LaTeX</h3>
+        <p>Pick the root document (<span class="mono" style="font-size:13px">main.tex</span> and <span class="mono" style="font-size:13px">paper.tex</span> are detected automatically) and edit it in the quick editor, or keep using your own editor on the same files.</p>
+        <div class="keys">
+          <div><span>Apply edit in the editor</span><span><kbd>Ctrl</kbd> <kbd>Enter</kbd></span></div>
+          <div><span>Persist to disk</span><span class="kbd">Save .tex changes</span></div>
+        </div>
+      </div>
+      <div class="step rv">
+        <span class="sn">ii.</span>
+        <h3>Compile locally</h3>
+        <p>latexmk runs every pass, including BibTeX or biber, inside the container. Compiling stops at the first error and points you to its file and line.</p>
+        <div class="keys">
+          <div><span>Run the build</span><span class="kbd">⚙ Compile PDF</span></div>
+          <div><span>Engine flag</span><span class="kbd">-pdf · -xelatex · -lualatex</span></div>
+        </div>
+      </div>
+      <div class="step rv">
+        <span class="sn">iii.</span>
+        <h3>Export camera-ready</h3>
+        <p>Preview the PDF in the app, download it, then archive the clean project source for co-authors or the journal.</p>
+        <div class="keys">
+          <div><span>Save the PDF</span><span class="kbd">⬇ Download compiled PDF</span></div>
+          <div><span>Archive the source</span><span class="kbd">Prepare project ZIP</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="install" id="install">
+      <div class="rv">
+        <p class="eyebrow" style="margin-bottom:18px"><b>§ 4.1</b>&nbsp;&nbsp;Install</p>
+        <h3 style="font-size:clamp(34px,3.6vw,48px);margin-bottom:20px">One command, once Docker is running.</h3>
+        <p class="lede" style="font-size:16px;margin-bottom:26px">Run it from inside the <span class="mono" style="font-size:14px">Latex Studio</span> folder. The first build downloads several gigabytes of TeX Live; later starts reuse the image.</p>
+        <div class="term">
+          <div class="th"><span>~/Local-LaTeX-Studio/Latex Studio</span><button id="copyCmd">Copy</button></div>
+          <pre><span class="p">$</span> <span class="c">docker compose up --build</span>
+<span>  ✓ local-latex-studio  Built</span>
+<span>  You can now view your Streamlit app in your browser.</span>
+<span>  URL: </span><span class="c">http://localhost:8501</span></pre>
+        </div>
+        <p class="cmp-note">Stop with <kbd>Ctrl</kbd> <kbd>C</kbd>, or <span class="mono" style="font-size:12.5px">docker compose down</span>. Projects stay in <span class="mono" style="font-size:12.5px">workspace/projects/</span>.</p>
+      </div>
+      <div class="rv">
+        <table class="cmp">
+          <thead><tr><th>Consideration</th><th>Local LaTeX Studio</th><th>Hosted editor</th></tr></thead>
+          <tbody>
+            <tr><td>Compilation runs</td><td>On your computer, in Docker</td><td>On provider infrastructure</td></tr>
+            <tr><td>Compile timeout</td><td>60–900 s, set by you</td><td>Set by provider and plan</td></tr>
+            <tr><td>TeX environment</td><td>Defined in an editable Dockerfile</td><td>Maintained by the provider</td></tr>
+            <tr><td>Project storage</td><td>A local folder you back up</td><td>Usually cloud storage</td></tr>
+            <tr><td>Offline compiling</td><td>Yes, after the first build</td><td>Usually needs a connection</td></tr>
+            <tr><td>Real-time collaboration</td><td>Not included</td><td>Often a core strength</td></tr>
+          </tbody>
+        </table>
+        <p class="cmp-note">Hosted editors are excellent for working together in the browser. The Studio is for when you need control over the build.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COLOPHON CTA -->
+<section class="colophon">
+  <div class="wrap">
+    <div class="orn rv" aria-hidden="true">⁂</div>
+    <h2 class="rv">Your manuscript, <em>your machine.</em></h2>
+    <p class="lede rv">Install Docker, run one command, and open the sample project at localhost:8501.</p>
+    <div class="ctas rv">
+      <a href="#install" class="btn btn-primary">Run locally <span class="arr">→</span></a>
+      <a href="#documents" class="btn btn-ghost">Browse documents</a>
+    </div>
+    <p class="imprint rv">Colophon — This page is set in Instrument Serif and Plus Jakarta Sans, with JetBrains Mono for source. Its equations are typeset with Computer Modern–style faces, in the tradition of the program this tool exists to run.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a href="#top" class="wordmark"><span class="w-serif">Local</span><span class="latex">L<sup>a</sup>T<sub>e</sub>X</span><span class="w-mono">Studio</span></a>
+        <p class="about">A self-hosted, browser-based LaTeX editor and compiler for researchers, students and engineers. Designed for local use. Don't expose it to the public internet.</p>
+      </div>
+      <div>
+        <h6>Product</h6>
+        <ul><li><a href="#features">Features</a></li><li><a href="#documents">Documents</a></li><li><a href="#workflow">Workflow</a></li><li><a href="#install">Install</a></li></ul>
+      </div>
+      <div>
+        <h6>Runtime</h6>
+        <ul><li>Python 3 · Streamlit</li><li>Docker · Ubuntu 24.04</li><li>TeX Live · latexmk · biber</li><li>localhost:8501</li></ul>
+      </div>
+      <div>
+        <h6>Scope</h6>
+        <ul><li>Local projects &amp; ZIP import</li><li>PDF preview &amp; export</li><li>No cloud sync</li><li>No real-time collaboration</li></ul>
+      </div>
+    </div>
+    <div class="fbot"><span>Local LaTeX Studio</span><span>Write locally. Compile locally. Stay in control.</span></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- ============ SOURCES ============ -->
+<script type="text/plain" id="src-paper">\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,booktabs}
+\usepackage{natbib}
+
+\title{A Demonstration Study of Queue Scheduling
+       Strategies in a Simulated Service Desk}
+\author{Alex Morgan \\ Department of Applied Studies \\ Example University}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This example manuscript compares two illustrative
+queue-scheduling strategies using a small, entirely
+synthetic dataset.
+\end{abstract}
+
+\section{Illustrative Method}
+% Mean waiting time across all requests
+The average waiting time is calculated as
+\begin{equation}
+  \overline{W} = \frac{1}{N}\sum_{i=1}^{N} W_i ,
+  \label{eq:average-wait}
+\end{equation}
+where $W_i$ is the waiting time of request $i$,
+following \citet{sample2025}.
+
+\section{Synthetic Results}
+\begin{table}[htbp]
+  \centering
+  \caption{Illustrative results.}
+  \begin{tabular}{lcc}
+    \toprule
+    Policy & Mean wait (min) & Served \\
+    \midrule
+    FIFO           & 12.4 & 100 \\
+    Priority-based &  9.8 & 100 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}</script>
+
+<script type="text/plain" id="src-math">\documentclass{article}
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{theorem}{Theorem}
+
+\begin{document}
+\section*{The Gaussian Integral}
+
+\begin{theorem}
+For every $a > 0$,
+\[
+  \int_{-\infty}^{\infty} e^{-a x^{2}}\,dx
+    = \sqrt{\frac{\pi}{a}} .
+\]
+\end{theorem}
+
+\begin{proof}
+Let $I$ denote the integral. Squaring and
+passing to polar coordinates,
+\begin{align}
+  I^{2} &= \int_{0}^{2\pi}\!\!\int_{0}^{\infty}
+           e^{-a r^{2}}\, r \,dr\,d\theta \\
+        &= 2\pi \cdot \frac{1}{2a}
+         = \frac{\pi}{a} .
+\end{align}
+\end{proof}
+
+% Linear algebra, for good measure
+For $A \in \mathbb{R}^{2\times 2}$,
+\[
+  \det\begin{pmatrix} a & b \\ c & d \end{pmatrix}
+    = ad - bc .
+\]
+\end{document}</script>
+
+<script type="text/plain" id="src-thesis">\documentclass[12pt,oneside]{report}
+\usepackage{graphicx}
+\usepackage[backend=biber,style=authoryear]{biblatex}
+\addbibresource{references.bib}
+
+\begin{document}
+\setcounter{chapter}{1}
+\chapter{Related Work}
+\label{ch:related}
+
+\section{Scheduling in Service Systems}
+Early treatments of queue discipline framed the
+problem as a trade-off between fairness and
+throughput \parencite{sample2025}.
+Figure~\ref{fig:results} summarises both views.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.8\linewidth]{figures/results.pdf}
+  \caption{Mean waiting time by policy.}
+  \label{fig:results}
+\end{figure}
+
+\printbibliography
+\end{document}</script>
+
+<script type="text/plain" id="src-ieee">\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,cite}
+
+\begin{document}
+\title{Priority-Aware Scheduling for\\Edge Inference Queues}
+\author{\IEEEauthorblockN{Jordan Lee}
+\IEEEauthorblockA{Example Institute of Technology}}
+\maketitle
+
+\begin{abstract}
+We study request ordering for inference
+servers at the network edge and report
+latency under a synthetic workload.
+\end{abstract}
+
+\begin{IEEEkeywords}
+scheduling, edge computing, queueing
+\end{IEEEkeywords}
+
+\section{Introduction}
+Edge servers must balance latency and
+fairness under bursty load~\cite{sample2025}.
+
+\end{document}</script>
+
+<script type="text/plain" id="src-cv">\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{titlesec,enumitem}
+\titleformat{\section}{\large\scshape}{}{0pt}{}[\titlerule]
+\pagestyle{empty}
+
+\begin{document}
+{\LARGE Alex Morgan}\\[2pt]
+Research Engineer \quad alex.morgan@example.org
+
+\section{Education}
+\textbf{Ph.D., Operations Research} \hfill 2021--2025\\
+Example University
+
+\section{Publications}
+\begin{itemize}[leftmargin=*]
+  \item An Illustrative Note on Queue Scheduling. 2025.
+\end{itemize}
+
+\section{Skills}
+LaTeX, Python, discrete-event simulation
+\end{document}</script>
+
+<script type="text/plain" id="src-beamer">\documentclass{beamer}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\title{Queue Scheduling, Briefly}
+\author{Alex Morgan}
+
+\begin{document}
+\begin{frame}{Why scheduling matters}
+  \begin{itemize}
+    \item Order of service changes waiting time
+    \item FIFO is fair; priority is fast
+    \item Mean wait:
+      $\overline{W} = \tfrac{1}{N}\sum_{i} W_i$
+  \end{itemize}
+\end{frame}
+\end{document}</script>
+
+<!-- ============ RENDERED PAGES ============ -->
+<template id="pv-paper">
+  <div class="pg">
+    <div class="t-title">A Demonstration Study of Queue Scheduling Strategies in a Simulated Service Desk</div>
+    <div class="t-auth">Alex Morgan<br>Department of Applied Studies<br>Example University</div>
+    <div class="t-date">December 9, 2026</div>
+    <div class="abs"><h6>Abstract</h6>This example manuscript compares two illustrative queue-scheduling strategies using a small, entirely synthetic dataset.</div>
+    <h4><span>1</span>Illustrative Method</h4>
+    <p class="ni">The average waiting time is calculated as</p>
+    <div class="eq"><span class="m" data-fb="W̄ = (1/N) Σᵢ Wᵢ ," data-d>\overline{W} = \frac{1}{N}\sum_{i=1}^{N} W_i ,</span><span class="n">(1)</span></div>
+    <p class="ni">where <span class="m" data-fb="Wᵢ">W_i</span> is the waiting time of request <span class="m">i</span>, following Taylor and Rivera (2025).</p>
+    <h4><span>2</span>Synthetic Results</h4>
+    <table><caption>Table 1: Illustrative results.</caption>
+      <thead><tr><th>Policy</th><th>Mean wait (min)</th><th>Served</th></tr></thead>
+      <tbody><tr><td>FIFO</td><td>12.4</td><td>100</td></tr><tr><td>Priority-based</td><td>9.8</td><td>100</td></tr></tbody>
+    </table>
+    <h4>References</h4>
+    <div class="refs"><p>Jamie Taylor and Morgan Rivera. An illustrative note on queue scheduling. <i>Journal of Example Studies</i>, 1(1):1–5, 2025.</p></div>
+  </div>
+</template>
+
+<template id="pv-math">
+  <div class="pg">
+    <h4>The Gaussian Integral</h4>
+    <div class="thm"><b>Theorem 1.</b> <i>For every <span class="m" data-fb="a > 0">a &gt; 0</span>,</i></div>
+    <div class="eq"><span class="m" data-fb="∫ e^(−ax²) dx = √(π/a) ." data-d>\int_{-\infty}^{\infty} e^{-a x^{2}}\,dx = \sqrt{\frac{\pi}{a}} .</span></div>
+    <p class="ni"><i>Proof.</i> Let <span class="m">I</span> denote the integral. Squaring and passing to polar coordinates,</p>
+    <div class="eq"><span class="m" data-d data-fb="I² = ∫∫ e^(−ar²) r dr dθ = 2π · 1/(2a) = π/a .">\begin{aligned} I^{2} &amp;= \int_{0}^{2\pi}\!\!\int_{0}^{\infty} e^{-a r^{2}}\, r \,dr\,d\theta &amp;&amp; (1)\\ &amp;= 2\pi \cdot \frac{1}{2a} = \frac{\pi}{a} . &amp;&amp; (2)\end{aligned}</span></div>
+    <p class="ni" style="overflow:hidden"><span class="qed">□</span></p>
+    <p class="ni">For <span class="m" data-fb="A ∈ ℝ²ˣ²">A \in \mathbb{R}^{2\times 2}</span>,</p>
+    <div class="eq"><span class="m" data-d data-fb="det [a b; c d] = ad − bc .">\det\begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix} = ad - bc .</span></div>
+  </div>
+</template>
+
+<template id="pv-thesis">
+  <div class="pg">
+    <div class="chap">Chapter 2</div>
+    <div class="chap-t">Related Work</div>
+    <h4><span>2.1</span>Scheduling in Service Systems</h4>
+    <p class="ni">Early treatments of queue discipline framed the problem as a trade-off between fairness and throughput (Taylor and Rivera 2025). Figure 2.1 summarises both views.</p>
+    <figure>
+      <svg viewBox="0 0 320 170" width="80%" role="img" aria-label="Bar chart: FIFO 12.4 minutes, priority-based 9.8 minutes" style="font-family:inherit">
+        <line x1="40" y1="140" x2="300" y2="140" stroke="#111" stroke-width="1"/>
+        <line x1="40" y1="20" x2="40" y2="140" stroke="#111" stroke-width="1"/>
+        <g font-size="10" fill="#111" text-anchor="end"><text x="34" y="143">0</text><text x="34" y="95">5</text><text x="34" y="47">10</text></g>
+        <g stroke="#111" stroke-width=".6" stroke-dasharray="2 3"><line x1="40" y1="92" x2="300" y2="92"/><line x1="40" y1="44" x2="300" y2="44"/></g>
+        <rect x="80" y="21" width="60" height="119" fill="#fff" stroke="#111"/>
+        <rect x="80" y="21" width="60" height="119" fill="url(#hatch)"/>
+        <rect x="200" y="46" width="60" height="94" fill="#111"/>
+        <defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#111" stroke-width=".8"/></pattern></defs>
+        <g font-size="11" fill="#111" text-anchor="middle"><text x="110" y="157">FIFO</text><text x="230" y="157">Priority</text><text x="110" y="14">12.4</text><text x="230" y="40">9.8</text></g>
+      </svg>
+      <figcaption>Figure 2.1: Mean waiting time by policy.</figcaption>
+    </figure>
+    <h4>Bibliography</h4>
+    <div class="refs"><p>Taylor, Jamie and Morgan Rivera (2025). “An Illustrative Note on Queue Scheduling.” In: <i>Journal of Example Studies</i> 1.1, pp. 1–5.</p></div>
+  </div>
+</template>
+
+<template id="pv-ieee">
+  <div class="pg" style="font-size:max(8px,2.1cqw)">
+    <div class="t-title" style="font-size:1.9em;margin-bottom:.5em">Priority-Aware Scheduling for Edge Inference Queues</div>
+    <div class="t-auth">Jordan Lee<br><i>Example Institute of Technology</i></div>
+    <div style="columns:2;column-gap:5%;margin-top:1.4em">
+      <p class="ni"><b><i>Abstract</i>—We study request ordering for inference servers at the network edge and report latency under a synthetic workload.</b></p>
+      <p class="ni" style="margin-top:.6em"><b><i>Index Terms</i>—scheduling, edge computing, queueing</b></p>
+      <div style="text-align:center;font-variant:small-caps;margin:1em 0 .5em">I. Introduction</div>
+      <p class="ni">Edge servers must balance latency and fairness under bursty load [1]. A single priority rule can reduce mean wait while bounding the tail through aging.</p>
+      <div class="eq"><span class="m" data-fb="W̄ = (1/N) Σᵢ Wᵢ" data-d>\overline{W} = \tfrac{1}{N}\textstyle\sum_{i} W_i</span><span class="n">(1)</span></div>
+      <div style="text-align:center;font-variant:small-caps;margin:1em 0 .5em">II. Method</div>
+      <p class="ni">Requests arrive at rate λ and are served in order of class, then age.</p>
+      <div style="text-align:center;font-variant:small-caps;margin:1em 0 .5em">References</div>
+      <p class="ni" style="font-size:.88em">[1] J. Taylor and M. Rivera, “An illustrative note on queue scheduling,” <i>J. Example Stud.</i>, vol. 1, no. 1, pp. 1–5, 2025.</p>
+    </div>
+  </div>
+</template>
+
+<template id="pv-cv">
+  <div class="pg" style="text-align:left">
+    <div style="font-size:2em;line-height:1.1">Alex Morgan</div>
+    <div style="margin:.3em 0 1.2em">Research Engineer &nbsp;·&nbsp; alex.morgan@example.org</div>
+    <div style="font-variant:small-caps;font-size:1.2em;border-bottom:.8px solid #111;margin:1em 0 .5em">Education</div>
+    <div style="display:flex;justify-content:space-between"><b>Ph.D., Operations Research</b><span>2021–2025</span></div>
+    <div>Example University</div>
+    <div style="display:flex;justify-content:space-between;margin-top:.5em"><b>M.Sc., Applied Mathematics</b><span>2019–2021</span></div>
+    <div>Example University</div>
+    <div style="font-variant:small-caps;font-size:1.2em;border-bottom:.8px solid #111;margin:1.2em 0 .5em">Publications</div>
+    <div>• An Illustrative Note on Queue Scheduling. 2025.</div>
+    <div style="font-variant:small-caps;font-size:1.2em;border-bottom:.8px solid #111;margin:1.2em 0 .5em">Experience</div>
+    <div style="display:flex;justify-content:space-between"><b>Research Assistant</b><span>2021–2025</span></div>
+    <div>Simulation of service-desk queues and scheduling policies.</div>
+    <div style="font-variant:small-caps;font-size:1.2em;border-bottom:.8px solid #111;margin:1.2em 0 .5em">Skills</div>
+    <div>LaTeX, Python, discrete-event simulation</div>
+  </div>
+</template>
+
+<template id="pv-beamer">
+  <div class="pg slide">
+    <div class="sh">Why scheduling matters</div>
+    <div class="sb">
+      <ul>
+        <li>Order of service changes waiting time</li>
+        <li>FIFO is fair; priority is fast</li>
+        <li>Mean wait: <span class="m" data-fb="W̄ = (1/N) Σᵢ Wᵢ">\overline{W} = \tfrac{1}{N}\sum_{i} W_i</span></li>
+      </ul>
+    </div>
+    <div class="sf"><span>Alex Morgan</span><span>Queue Scheduling, Briefly</span><span>1 / 12</span></div>
+  </div>
+</template>
+
+<script>
+(function(){
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  /* ---------- Toast ---------- */
+  const toast = $('#toast'); let tt;
+  function say(msg){ toast.textContent = msg; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(()=>toast.classList.remove('show'), 2200); }
+  async function copy(text, msg){
+    try { await navigator.clipboard.writeText(text); say(msg); }
+    catch(e){ say('Copy failed — select the text manually'); }
+  }
+
+  /* ---------- Header ---------- */
+  const hdr = $('#hdr');
+  const onScroll = () => hdr.classList.toggle('scrolled', window.scrollY > 8);
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  /* ---------- LaTeX highlighter ---------- */
+  const RX = /(%[^\n]*)|(\\(?:begin|end)\{[^}]*\})|(\$[^$\n]*\$)|(\\[a-zA-Z@]+\*?|\\[^a-zA-Z\s])|([{}\[\]])/g;
+  function hl(src){
+    let out = '', last = 0, m;
+    RX.lastIndex = 0;
+    while ((m = RX.exec(src))){
+      out += esc(src.slice(last, m.index));
+      const t = esc(m[0]);
+      if (m[1]) out += '<span class="tk-com">'+t+'</span>';
+      else if (m[2]) { const mm = m[0].match(/^(\\(?:begin|end))\{([^}]*)\}$/); out += '<span class="tk-cmd">'+mm[1]+'</span><span class="tk-br">{</span><span class="tk-env">'+esc(mm[2])+'</span><span class="tk-br">}</span>'; }
+      else if (m[3]) out += '<span class="tk-math">'+t+'</span>';
+      else if (m[4]) out += '<span class="tk-cmd">'+t+'</span>';
+      else out += '<span class="tk-br">'+t+'</span>';
+      last = m.index + m[0].length;
+    }
+    return out + esc(src.slice(last));
+  }
+  function lines(src){
+    return hl(src).split('\n').map(l => '<span class="ln">'+(l || ' ')+'</span>').join('');
+  }
+
+  /* ---------- KaTeX ---------- */
+  function typeset(root){
+    $$('.m', root).forEach(el => {
+      if (el.dataset.done) return;
+      const tex = el.textContent;
+      if (window.katex){
+        try { katex.render(tex, el, {displayMode: el.hasAttribute('data-d'), throwOnError:false, output:'html'}); el.dataset.done = 1; }
+        catch(e){}
+      } else { if (el.dataset.fb) el.textContent = el.dataset.fb; el.style.fontStyle = 'italic'; }
+    });
+  }
+  function mount(tplId, target){
+    target.innerHTML = '';
+    target.appendChild($('#'+tplId).content.cloneNode(true));
+    typeset(target);
+  }
+
+  /* ---------- Hero studio ---------- */
+  const DOCS = {
+    paper:  {src:'src-paper',  pv:'pv-paper',  pages:2, bib:'bibtex', tree:'main.tex'},
+    math:   {src:'src-math',   pv:'pv-math',   pages:1, bib:null,     tree:'main.tex'},
+    thesis: {src:'src-thesis', pv:'pv-thesis', pages:3, bib:'biber',  tree:'main.tex'}
+  };
+  const ENG = {pdfLaTeX:['-pdf','pdflatex'], XeLaTeX:['-xelatex','xelatex'], LuaLaTeX:['-lualatex','lualatex']};
+  let state = {doc:'paper', eng:'pdfLaTeX', busy:false};
+  const code = $('#code'), preview = $('#preview'), sheet = $('#sheet');
+  const logText = $('#logText'), logSummary = $('#logSummary'), logStatus = $('#logStatus');
+
+  function buildLog(){
+    const d = DOCS[state.doc], [flag, rule] = ENG[state.eng];
+    const ms = (900 + Math.round(Math.random()*900)) + (d.bib ? 700 : 0) + (state.eng === 'pdfLaTeX' ? 0 : 600);
+    const L = [];
+    L.push('<span class="l-cmd">$ latexmk '+flag+' -interaction=nonstopmode -halt-on-error -file-line-error -synctex=1 -outdir=.latex_cache main.tex</span>');
+    L.push('Rc files read: NONE');
+    L.push("Latexmk: Run number 1 of rule '"+rule+"'");
+    if (d.bib) L.push("Latexmk: Run number 1 of rule '"+(d.bib==='biber'?'biber main':'bibtex .latex_cache/main')+"'");
+    L.push("Latexmk: Run number 2 of rule '"+rule+"'");
+    L.push('Output written on .latex_cache/main.pdf ('+d.pages+' page'+(d.pages>1?'s':'')+').');
+    L.push('<span class="l-ok">Compilation completed successfully. ('+(ms/1000).toFixed(1)+' s)</span>');
+    logText.innerHTML = L.join('\n');
+    logSummary.textContent = '· '+state.eng+' · '+d.pages+' page'+(d.pages>1?'s':'')+' · '+(ms/1000).toFixed(1)+' s';
+  }
+
+  function compile(){
+    if (state.busy) return;
+    state.busy = true;
+    const btn = $('#compileBtn'); btn.classList.add('busy');
+    logStatus.textContent = 'Compiling LaTeX locally…'; logStatus.style.color = 'var(--ink-3)'; logSummary.textContent = '';
+    preview.classList.remove('compiling'); void preview.offsetWidth; preview.classList.add('compiling');
+    setTimeout(() => {
+      mount(DOCS[state.doc].pv, sheet);
+      buildLog();
+      logStatus.textContent = '✓ Compilation completed successfully.'; logStatus.style.color = '';
+      preview.classList.remove('compiling'); btn.classList.remove('busy'); state.busy = false;
+    }, 1050);
+  }
+
+  function loadDoc(key, animate){
+    state.doc = key;
+    const src = $('#'+DOCS[key].src).textContent;
+    code.innerHTML = lines(src);
+    code.scrollTop = 0;
+    const lastLn = code.lastElementChild; if (lastLn) lastLn.insertAdjacentHTML('beforeend','<span class="caret"></span>');
+    if (animate) compile(); else { mount(DOCS[key].pv, sheet); buildLog(); }
+  }
+
+  const tabInd = $('#tabInd');
+  function moveInd(){ const a = $('#heroTabs [aria-selected="true"]'); if (!a) return; tabInd.style.left = a.offsetLeft+'px'; tabInd.style.width = a.offsetWidth+'px'; }
+  $$('#heroTabs .tab').forEach(t => t.addEventListener('click', () => {
+    if (t.getAttribute('aria-selected') === 'true') return;
+    $$('#heroTabs .tab').forEach(x => x.setAttribute('aria-selected', x===t));
+    moveInd(); loadDoc(t.dataset.doc, true);
+  }));
+  $('#heroTabs').addEventListener('keydown', e => {
+    if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+    const tabs = $$('#heroTabs .tab'), i = tabs.findIndex(x => x.getAttribute('aria-selected')==='true');
+    const n = tabs[(i + (e.key==='ArrowRight'?1:-1) + tabs.length) % tabs.length]; n.focus(); n.click();
+  });
+  $$('#engSeg button').forEach(b => b.addEventListener('click', () => {
+    $$('#engSeg button').forEach(x => x.setAttribute('aria-pressed', x===b));
+    state.eng = b.dataset.eng; compile();
+  }));
+  $('#compileBtn').addEventListener('click', compile);
+  const logToggle = $('#logToggle'), logPane = $('#logPane');
+  logToggle.addEventListener('click', () => {
+    const open = logToggle.getAttribute('aria-expanded') !== 'true';
+    logToggle.setAttribute('aria-expanded', open); logPane.classList.toggle('open', open);
+  });
+  addEventListener('resize', moveInd);
+
+  /* ---------- Timeout slider ---------- */
+  const r = $('#toRange'), big = $('#toBig'), sub = $('#toSub'), hint = $('#toHint');
+  function upd(){
+    const v = +r.value, p = (v-60)/(900-60)*100;
+    r.style.setProperty('--p', p+'%');
+    big.innerHTML = v+'<small>seconds</small>';
+    sub.innerHTML = Math.floor(v/60)+' min '+String(v%60).padStart(2,'0')+' s<br>step: 30 s';
+    hint.textContent = v <= 120 ? 'Short and strict. Good for quick drafts where a hung build should fail fast.'
+      : v <= 330 ? 'The default. Comfortable for most papers with a bibliography pass and a few figures.'
+      : v <= 600 ? 'Room for theses, multi-chapter reports and repeated biber passes.'
+      : 'For figure-heavy TikZ and PGFPlots documents. If it still times out, check the last lines of the log.';
+  }
+  r.addEventListener('input', upd); upd();
+
+  /* ---------- Engine accordion ---------- */
+  $$('#engList .eng').forEach(b => b.addEventListener('click', () => {
+    $$('#engList .eng').forEach(x => x.setAttribute('aria-expanded', x===b));
+  }));
+
+  /* ---------- Gallery ---------- */
+  const GAL = [
+    {id:'paper', title:'Research Article', cls:'article · natbib', pv:'pv-paper', src:'src-paper', seeded:true,
+     desc:'The sample manuscript seeded as Sample_Research_Project the first time the Studio starts: a title block, abstract, numbered sections, an equation, a booktabs table and a BibTeX bibliography.',
+     pk:['article','amsmath','booktabs','natbib','plainnat'], note:'Already in your workspace after the first launch.'},
+    {id:'ieee', title:'IEEE Conference Paper', cls:'IEEEtran', pv:'pv-ieee', src:'src-ieee',
+     desc:'A two-column conference layout using IEEEtran from texlive-publishers. Bring your own .cls if a venue ships a newer one: upload it into the project root.',
+     pk:['IEEEtran','amsmath','cite','texlive-publishers'], note:'Example content; replace it with your own.'},
+    {id:'cv', title:'Curriculum Vitae', cls:'article · titlesec', pv:'pv-cv', src:'src-cv',
+     desc:'A restrained single-page CV built on plain article with titlesec rules and enumitem lists. It needs no extra fonts and compiles on every engine.',
+     pk:['article','geometry','titlesec','enumitem'], note:'Example content; replace it with your own.'},
+    {id:'beamer', title:'Beamer Slides', cls:'beamer', pv:'pv-beamer', src:'src-beamer', land:true,
+     desc:'A 16:9 talk deck with Beamer, which is included in the bundled TeX Live. Math, bibliographies and figures work exactly as they do in your paper.',
+     pk:['beamer','amsmath','16:9'], note:'Example content; replace it with your own.'}
+  ];
+  const grid = $('#galGrid');
+  grid.innerHTML = GAL.map((g,i) => `
+    <button class="thumb" role="tab" aria-selected="${i===0}" data-i="${i}">
+      <div class="frame"><div class="sheet ${g.land?'land slides':''}" data-pv="${g.pv}"></div></div>
+      <div class="cap"><b>${g.title}</b><span>${g.cls}</span></div>
+    </button>`).join('');
+  $$('.thumb .sheet', grid).forEach(s => mount(s.dataset.pv, s));
+  let galSrc = '';
+  function showGal(i){
+    const g = GAL[i];
+    $$('.thumb', grid).forEach(t => t.setAttribute('aria-selected', +t.dataset.i===i));
+    const gs = $('#galSheet'); gs.className = 'sheet' + (g.land ? ' slides' : '');
+    gs.style.opacity = 0;
+    setTimeout(() => { mount(g.pv, gs); gs.style.transition = 'opacity .4s'; gs.style.opacity = 1; }, 120);
+    const b = $('#galBadge'); b.textContent = g.seeded ? 'Ships with the app' : 'Compiles with the bundled TeX Live'; b.classList.toggle('on', !!g.seeded);
+    $('#galTitle').textContent = g.title;
+    $('#galDesc').textContent = g.desc;
+    $('#galPk').innerHTML = g.pk.map(p => '<span>'+esc(p)+'</span>').join('');
+    galSrc = $('#'+g.src).textContent;
+    $('#galSrc').innerHTML = hl(galSrc);
+    $('#galNote').textContent = g.note;
+  }
+  grid.addEventListener('click', e => { const t = e.target.closest('.thumb'); if (t) showGal(+t.dataset.i); });
+  $('#galCopy').addEventListener('click', () => copy(galSrc, 'main.tex copied — paste it into the quick editor'));
+  $('#copyCmd').addEventListener('click', () => copy('docker compose up --build', 'Command copied'));
+
+  /* ---------- Boot (after KaTeX if available) ---------- */
+  function boot(){
+    loadDoc('paper', false); moveInd(); showGal(0);
+    $$('.thumb .sheet', grid).forEach(s => typeset(s));
+  }
+  if (window.katex) boot();
+  else {
+    let tries = 0;
+    (function wait(){ if (window.katex || tries++ > 40) boot(); else setTimeout(wait, 50); })();
+  }
+  if (document.fonts) document.fonts.ready.then(moveInd);
+
+  /* ---------- Reveal ---------- */
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } }), {rootMargin:'0px 0px -8% 0px'}) : null;
+  $$('.rv').forEach((el, i) => { if (io){ el.style.transitionDelay = (i%4)*60+'ms'; io.observe(el); } else el.classList.add('in'); });
+})();
+</script>
+</body>
+</html>

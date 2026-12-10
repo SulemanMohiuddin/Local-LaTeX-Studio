@@ -1,14 +1,19 @@
-# Application screenshots
+# Screenshots
 
-Place genuine screenshots captured from a running Local LaTeX Studio instance in this folder.
+Real captures of Local LaTeX Studio running locally via Docker, compiling the bundled
+fictional `Sample_Research_Project` with pdfLaTeX. They are used by the root `README.md`.
 
-Suggested filenames:
+| File | Shows |
+|:--|:--|
+| `compile-demo.gif` | Idle → Compile PDF → compiled → Preview layout |
+| `split-view.png` | Split layout: source + PDF preview |
+| `preview-mode.png` | Preview layout with the PDF toolbar |
+| `engines.png` | Compiler picker in the sidebar |
+| `new-project.png` | New project popover |
+| `upload-panel.png` | Upload files panel |
+| `status-ok.png` / `status-fail.png` | Success and failure status lines |
+| `build-log-error.png` | Compilation log for a missing-figure error |
+| `layout-popover.png` | Layout menu (view, editor width, pane height) |
+| `timeout-popover.png` | Compile timeout slider |
 
-- `01-workspace.png`
-- `02-upload.png`
-- `03-editor.png`
-- `04-compile.png`
-- `05-pdf-preview.png`
-- `06-build-log.png`
-
-Do not include private manuscripts, personal information, credentials, or API keys.
+When retaking screenshots, avoid private manuscripts or personal information.

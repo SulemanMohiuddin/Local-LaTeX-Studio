@@ -1,442 +1,506 @@
 <div align="center">
 
-<img src="Latex%20Studio/assets/interface-overview.png" alt="Local LaTeX Studio preview" width="96%">
+# Local L<sup>A</sup>T<sub>E</sub>X Studio
 
-# ✨ Local LaTeX Studio
+### Your own LaTeX compiler, wrapped in a nice browser workspace and running on your machine.
 
-### **A focused LaTeX workspace that runs on your machine.**
-
-Write. Compile. Inspect. Export. — without depending on a hosted compile session.
+*No compile quotas or timeout roulette, and your manuscript never leaves your computer.*
 
 <p>
-  <a href="https://www.docker.com/products/docker-desktop/"><img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker ready"></a>
-  <img src="https://img.shields.io/badge/Python-3-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/Streamlit-UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit">
-  <img src="https://img.shields.io/badge/LaTeX-pdfLaTeX%20%7C%20XeLaTeX%20%7C%20LuaLaTeX-008080?style=for-the-badge" alt="LaTeX engines">
+  <img src="https://img.shields.io/badge/Docker-one_command-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker: one command">
+  <img src="https://img.shields.io/badge/Streamlit-UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit UI">
+  <img src="https://img.shields.io/badge/TeX_Live-pdfLaTeX_·_XeLaTeX_·_LuaLaTeX-1B5E3A?style=for-the-badge&logo=latex&logoColor=white" alt="pdfLaTeX, XeLaTeX, LuaLaTeX">
 </p>
 <p>
-  <img src="https://img.shields.io/badge/Execution-Local-20A779?style=flat-square" alt="Local execution">
-  <img src="https://img.shields.io/badge/Interface-Browser--based-6C63FF?style=flat-square" alt="Browser based">
-  <img src="https://img.shields.io/badge/License-Not%20specified-lightgrey?style=flat-square" alt="License not specified">
+  <img src="https://img.shields.io/badge/runs-100%25_locally-20A779?style=flat-square" alt="Runs locally">
+  <img src="https://img.shields.io/badge/compile_timeout-up_to_15_min-6C63FF?style=flat-square" alt="Timeout up to 15 minutes">
+  <img src="https://img.shields.io/badge/platforms-Windows_·_macOS_·_Linux-555?style=flat-square" alt="Windows, macOS, Linux">
 </p>
 
-[🚀 Get Started](#-quick-start) &nbsp;·&nbsp; [✨ Features](#-features) &nbsp;·&nbsp; [📖 User Guide](#-using-the-studio) &nbsp;·&nbsp; [🐛 Troubleshooting](#-troubleshooting)
+<img src="Latex%20Studio/assets/screenshots/compile-demo.gif" alt="Local LaTeX Studio compiling the sample project: click Compile PDF, the status turns green, and the typeset PDF appears" width="95%">
 
-<img src="Latex%20Studio/assets/workflow-demo.gif" alt="Animated Local LaTeX Studio workflow" width="92%">
+<sub>☝️ Real recording of the app compiling its sample project with pdfLaTeX in about 4 seconds.</sub>
 
-*Import a project → choose an engine → compile locally → preview and export your PDF.*
+**[🚀 Install in 5 minutes](#-installation-the-5-minute-version)** ·
+**[🧭 Tour](#-a-quick-tour)** ·
+**[📖 How to use it](#-using-the-studio)** ·
+**[🩺 Troubleshooting](#-when-latex-gets-moody-troubleshooting)** ·
+**[❓ FAQ](#-faq)**
 
 </div>
 
-> [!NOTE]
-> **Local LaTeX Studio** is a self-hosted, browser-based LaTeX editor and compiler. The browser is the interface; Docker runs the application and TeX toolchain locally on your computer.
-
-> [!IMPORTANT]
-> This project is designed for local use. It is not a full Overleaf replacement and does not currently include real-time collaboration, cloud sync, or in-app Git integration.
-
-## 🧭 Navigate this README
-
-| Start here | Build & use | More information |
-|:--|:--|:--|
-| [Why Local LaTeX Studio?](#-why-local-latex-studio) | [Installation](#-installation) | [Online editor comparison](#-local-vs-online-latex-editors) |
-| [Features](#-features) | [Quick start](#-quick-start) | [Troubleshooting](#-troubleshooting) |
-| [Interface preview](#-interface-preview) | [Using the Studio](#-using-the-studio) | [Project structure](#-project-structure) |
-| [Requirements](#-requirements) | [File storage](#-where-your-files-are-stored) | [Publish on GitHub](#-publish-this-project-on-github) |
-
 ---
 
-> **The idea:** stop treating a browser-based compile service as the only way to build a LaTeX document. Local LaTeX Studio gives you a browser interface while the actual compilation runs on your own computer inside a Docker container.
+## 👋 What is this?
 
-## 🧭 Navigation
+If you've ever watched an online LaTeX editor give up on your 80-page thesis with a *"compile timeout"*, this project is for you.
 
-- [Why Local LaTeX Studio](#-why-local-latex-studio)
-- [What it can do](#-features)
-- [Interface preview](#-interface-preview)
-- [Requirements](#-requirements)
-- [Installation](#-installation)
-- [Quick start](#-quick-start)
-- [Using the Studio](#-using-the-studio)
-- [Where your files are stored](#-where-your-files-are-stored)
-- [Local vs. online LaTeX editors](#-local-vs-online-latex-editors)
-- [Troubleshooting](#-troubleshooting)
-- [Project structure](#-project-structure)
-- [Publish on GitHub](#-publish-this-project-on-github)
-- [Limitations and security](#-limitations-and-security)
-
-## 🚀 Why Local LaTeX Studio?
-
-Online LaTeX editors are convenient, especially for collaboration. However, a hosted compilation environment can become restrictive when a project grows or has demanding dependencies. Depending on the service and plan, users may encounter compile-time limits, resource constraints, package or class-file availability issues, and less control over the underlying TeX environment.
-
-Local LaTeX Studio takes a different approach:
-
-- **Compile on your own machine** instead of relying on a remote compile session.
-- **Control the compile timeout** from the application (60–900 seconds).
-- **Keep project files locally** in a persistent workspace folder.
-- **Use a Docker-based TeX environment** with a broad set of commonly used LaTeX packages.
-- **Inspect the compiler output** when a document fails to build.
-
-This is not a claim that Overleaf or other online editors always fail. They are valuable tools. Local LaTeX Studio is an alternative for users who want more control over compilation, local files, and their working environment.
-
-## ✨ Features
-
-| Feature | What it does |
-|---|---|
-| 🗂️ Project workspace | Create and switch between separate LaTeX projects. |
-| 📤 File uploads | Add one or multiple files, including figures, bibliography files, `.cls`, and `.sty` files. |
-| 📦 ZIP import | Import an existing LaTeX project while preserving its directory structure. |
-| 📝 Quick source editor | Open, edit, and save the selected root `.tex` file. |
-| ⚙️ Multiple engines | Compile with **pdfLaTeX**, **XeLaTeX**, or **LuaLaTeX**. |
-| ⏱️ Adjustable timeout | Set a local compile timeout from 60 seconds up to 15 minutes. |
-| 📋 Build logs | Inspect compiler output and error messages. |
-| 📑 PDF preview | View the generated PDF inside the application. |
-| ⬇️ PDF download | Download the compiled document. |
-| 📤 ZIP export | Package a project for backup or transfer, excluding the temporary compile cache. |
-| 🧪 Starter project | A fictional research-paper project with synthetic data is included as a ready-to-open example. |
-
-### ⚡ At a glance
+**Local LaTeX Studio** is a small, focused LaTeX workspace that you open in your browser. The actual typesetting happens on **your own computer**, inside a Docker container that ships with a full TeX Live toolchain. You get:
 
 | | |
 |:--|:--|
-| **Interface** | Streamlit app opened at `http://localhost:8501` |
-| **Runtime** | Docker container on your own computer |
-| **Engines** | pdfLaTeX · XeLaTeX · LuaLaTeX |
-| **Projects** | Persistent local workspace with ZIP import/export |
-| **Build control** | Adjustable timeout from 60 to 900 seconds |
+| ✍️ **Write** | Edit your `.tex` source in a clean, dark code pane |
+| ⚙️ **Compile** | One click with **pdfLaTeX**, **XeLaTeX** or **LuaLaTeX**, powered by `latexmk` |
+| 👀 **Preview** | The PDF appears right next to your source, with page, zoom, print and download controls |
+| 🩺 **Diagnose** | When it breaks, the status bar tells you *which file and which line* |
+| 📦 **Pack up** | Import a whole project from a ZIP, and export it back out the same way |
 
-> [!TIP]
-> If you are new to Docker, follow [Requirements](#-requirements) first. Once Docker is running, the normal launch process is just one command: `docker compose up --build`.
+> [!NOTE]
+> This is a **personal, local** workspace, not an Overleaf clone. There's no real-time collaboration, cloud sync or built-in Git. It does one thing and does it on your machine: turn `.tex` into `.pdf`.
 
-## 🖥️ Interface preview
+---
 
-<p align="center">
-  <img src="Latex%20Studio/assets/interface-overview.png" alt="Illustrative Local LaTeX Studio interface overview" width="96%">
-</p>
+## 🚀 Installation (the 5-minute version)
 
-<sub><strong>Note:</strong> This is an illustrative interface overview, not a captured application screenshot. The controls and workflow shown correspond to the current application. Add real screenshots from your own running instance in `Latex Studio/assets/screenshots/` when preparing a release.</sub>
+> **TL;DR** for people who already have Docker:
+> ```bash
+> git clone https://github.com/<YOUR-USERNAME>/<YOUR-REPOSITORY>.git
+> cd "<YOUR-REPOSITORY>/Latex Studio"
+> docker compose up --build
+> ```
+> Then open **<http://localhost:8501>**. That's it. 🎉
 
-### Suggested screenshots for the repository
+Never used Docker before? No problem. Follow the four steps below.
 
-For a polished project page, capture these screens after launching the app:
+### Step 1 · Install Docker 🐳
 
-1. `01-workspace.png` — project selector and file tree.
-2. `02-upload.png` — upload individual files and import a ZIP.
-3. `03-editor.png` — selected `.tex` file in the quick editor.
-4. `04-compile.png` — compiler selection and compile button.
-5. `05-pdf-preview.png` — generated PDF preview and download control.
-6. `06-build-log.png` — compilation log, including an example successful build.
+Docker is what lets the Studio carry its whole TeX installation around with it, so you don't have to install LaTeX yourself.
 
-Save the captures in `Latex Studio/assets/screenshots/` and embed them in this README using relative image links. Avoid including private manuscript content, personal information, API keys, or confidential project files in screenshots.
+| Your OS | What to install |
+|:--|:--|
+| 🪟 **Windows 10/11** | [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/) (accept the **WSL 2** option when asked) |
+| 🍎 **macOS** | [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/) (choose Apple Silicon or Intel) |
+| 🐧 **Linux** | [Docker Engine](https://docs.docker.com/engine/install/) + the [Compose plugin](https://docs.docker.com/compose/install/linux/) |
 
-## 💻 Requirements
-
-- Windows, macOS, or Linux computer supported by Docker Desktop / Docker Engine.
-- Docker installed and running.
-- Docker Compose (included with Docker Desktop on Windows and macOS).
-- Internet access for the initial Docker image build, which downloads the required operating-system and TeX packages.
-- Enough free disk space for the Docker image and TeX Live packages. The first build can download several gigabytes.
-
-### Install Docker
-
-- **Windows:** [Install Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/). The WSL 2 backend is the usual choice for supported systems.
-- **macOS:** [Install Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/).
-- **Linux:** [Install Docker Engine](https://docs.docker.com/engine/install/) and [Docker Compose](https://docs.docker.com/compose/install/).
-
-After installation, launch Docker Desktop (if applicable) and verify that Docker is available in a terminal:
+After installing, **start Docker Desktop** and wait until it says the engine is running. Then check it from a terminal:
 
 ```bash
 docker --version
 docker compose version
 ```
 
-## 📥 Installation
+If both print a version number, you're good to go. ✅
 
-### Option 1 — Download the project from GitHub
+### Step 2 · Get the code 📥
 
-1. Open this repository on GitHub.
-2. Select **Code → Download ZIP**.
-3. Extract the downloaded ZIP to a convenient location.
-4. Open the extracted repository folder. You should see `README.md` and `Latex Studio/`.
-5. Open a terminal inside the `Latex Studio` folder.
+Pick whichever feels easier:
 
-### Option 2 — Clone the repository
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**🖱️ Option A: Download a ZIP**
+
+1. Click the green **`<> Code`** button at the top of this page.
+2. Choose **Download ZIP**.
+3. Unzip it somewhere you'll remember (e.g. `Documents`).
+4. Open the unzipped folder, then the **`Latex Studio`** folder inside it.
+
+</td>
+<td width="50%" valign="top">
+
+**⌨️ Option B: Clone with Git**
 
 ```bash
 git clone https://github.com/<YOUR-USERNAME>/<YOUR-REPOSITORY>.git
-cd <YOUR-REPOSITORY>/"Latex Studio"
+cd "<YOUR-REPOSITORY>/Latex Studio"
 ```
 
-Replace the placeholders with the GitHub username and repository name you choose.
+</td>
+</tr>
+</table>
 
-## ⚡ Quick start
+### Step 3 · Open a terminal in the `Latex Studio` folder 💻
 
-From inside the **`Latex Studio`** folder, run:
+<details>
+<summary><b>🪟 Windows:</b> how do I do that?</summary>
+
+Open the `Latex Studio` folder in File Explorer, click the address bar, type `powershell` and press **Enter**. A PowerShell window opens right in that folder.
+
+Or right-click an empty space inside the folder and choose **Open in Terminal**.
+</details>
+
+<details>
+<summary><b>🍎 macOS:</b> how do I do that?</summary>
+
+Open **Terminal**, type `cd ` (with a space), drag the `Latex Studio` folder into the Terminal window, and press **Enter**.
+</details>
+
+<details>
+<summary><b>🐧 Linux:</b> how do I do that?</summary>
+
+Right-click inside the folder in your file manager and choose **Open in Terminal**, or `cd` into it.
+</details>
+
+### Step 4 · Launch it 🚀
 
 ```bash
 docker compose up --build
 ```
 
-What happens next:
+Then open **<http://localhost:8501>** in your browser.
 
-1. Docker builds the application image from the included `Dockerfile`.
-2. The image installs Python, Streamlit, `latexmk`, TeX Live packages, and supporting tools.
-3. Docker starts the Local LaTeX Studio web application.
-4. The application becomes available in your browser.
+> [!IMPORTANT]
+> ☕ **The first launch is slow, and that's expected.** Docker downloads Ubuntu plus several gigabytes of TeX Live packages. Grab a coffee. Every launch after that reuses the built image and starts in seconds.
 
-Open:
+Keep that terminal window open while you work, because it *is* the Studio.
+
+### Stopping, restarting & updating
+
+| I want to… | Run this (inside `Latex Studio`) |
+|:--|:--|
+| ⏹️ Stop the Studio | Press <kbd>Ctrl</kbd> + <kbd>C</kbd> in its terminal, or `docker compose down` |
+| ▶️ Start it again later | `docker compose up` |
+| 🌙 Run it in the background | `docker compose up -d` |
+| 🔄 Rebuild after changing the `Dockerfile` | `docker compose up --build` |
+
+> [!TIP]
+> Your projects live in `Latex Studio/workspace/` on your own disk, so **`docker compose down` never deletes them**.
+
+---
+
+## 🧭 A quick tour
 
 <p align="center">
-  <a href="http://localhost:8501"><strong>http://localhost:8501</strong></a>
+  <img src="Latex%20Studio/assets/screenshots/split-view.png" alt="Split view: LaTeX source on the left, compiled PDF on the right, sidebar with workspace and compiler choices" width="100%">
 </p>
 
-Keep the terminal window and Docker container running while using the application. The first build takes longer because it downloads the TeX environment; later starts reuse the built image.
+That's the whole app on one screen:
 
-### Stop the application
+- **Left sidebar:** your projects, the compiler picker, the file tree, upload/import and export.
+- **Toolbar:** pick the main document, change the layout, set the timeout, and the big green **Compile PDF** button.
+- **Status line:** a single line that tells you how the last build went.
+- **Source pane** (dark) and **Preview pane** (paper-white), side by side.
 
-Press `Ctrl + C` in the terminal running Compose. To stop and remove the Compose container, run:
+### Meet the three engines
 
-```bash
-docker compose down
-```
+<table>
+<tr>
+<td width="36%" valign="top">
+<img src="Latex%20Studio/assets/screenshots/engines.png" alt="Compiler picker in the sidebar showing pdfLaTeX, XeLaTeX and LuaLaTeX" width="100%">
+</td>
+<td valign="top">
 
-Your project files are stored in the mounted local workspace and are not removed by `docker compose down`.
+| Engine | Pick it when… |
+|:--|:--|
+| 🏛️ **pdfLaTeX** | You're using a journal template, an IEEE class, or most university thesis templates. The classic, and the safe default. |
+| 🌍 **XeLaTeX** | You need native Unicode or your own system/OpenType fonts, e.g. multilingual documents. |
+| 🌙 **LuaLaTeX** | You want modern font handling or Lua scripting inside the build. |
 
-## 🧑‍💻 Using the Studio
+Not sure? Stick with **pdfLaTeX**. If your template's docs say "compile with XeLaTeX", switch it in the sidebar.
 
-### 1. Open or create a project
+</td>
+</tr>
+</table>
 
-When the application starts, the workspace appears in the sidebar. A project named **`Sample_Research_Project`** is seeded automatically from the included starter project.
+### Read the PDF without leaving the app
 
-To create another project:
+<p align="center">
+  <img src="Latex%20Studio/assets/screenshots/preview-mode.png" alt="Preview layout showing the typeset sample paper with page, zoom, Open, Print and Download controls" width="100%">
+</p>
 
-1. Enter a name in **Project name**.
-2. Select **Create project**.
-3. Choose the new project from the project selector.
+Switch **Layout → Preview** for a full-width reading view. The preview bar has page navigation, zoom (− / Fit / +), **Open** in a new tab, **Print**, and **Download**.
 
-### 2. Upload a LaTeX project
+---
 
-You can add files in either of two ways:
+## 📖 Using the Studio
 
-**Upload individual files**
+A sample project called **`Sample_Research_Project`** is created for you on first launch, so you can hit **Compile PDF** right away and watch it work. *(Its author, data and references are all made up for demonstration.)*
 
-1. Select one or more files using **Choose one or more files**.
-2. Optionally enter a destination folder, such as `figures` or `sections`.
-3. Select **Add uploaded files**.
+### 1️⃣ Create a project or bring your own
 
-**Import a complete project ZIP**
+<table>
+<tr>
+<td width="34%" valign="top">
+<img src="Latex%20Studio/assets/screenshots/new-project.png" alt="New project popover with a Project name field and Create project button" width="100%">
+</td>
+<td valign="top">
 
-1. Select the ZIP file under **Or import a complete project ZIP**.
-2. Select **Import ZIP into this project**.
-3. The archive's directory structure is extracted into the selected project.
+**Starting fresh?** Click **＋ New project** in the sidebar, give it a name, and hit **Create project**.
 
-Make sure the project contains its required `.tex`, `.bib`, `.cls`, `.sty`, image, and other supporting files.
+**Already have a project** (from Overleaf, a colleague, or an old laptop)? Zip it up and use **Import project ZIP**. The folder structure is kept exactly as-is, and unsafe paths and symlinks are rejected for your protection.
 
-### 3. Select the main `.tex` file
+> 💡 Coming from Overleaf? Use **Menu → Download → Source** there, then import that ZIP here.
 
-In **Main document**, select the root `.tex` file you want to compile. The application automatically prefers common names such as `main.tex`, `access_precompiled_diagrams.tex`, or `paper.tex` when available.
+</td>
+</tr>
+</table>
 
-### 4. Edit your source (optional)
+### 2️⃣ Add files
 
-Expand **Quick editor** to edit the selected `.tex` file. Select **Save `.tex` changes** before compiling if you have made edits.
+<table>
+<tr>
+<td width="34%" valign="top">
+<img src="Latex%20Studio/assets/screenshots/upload-panel.png" alt="Upload files panel with a file picker, a destination folder field and an Add uploaded files button" width="100%">
+</td>
+<td valign="top">
 
-The quick editor is a basic source editor; it is not a full IDE with syntax-aware refactoring or live collaboration.
+Open **Upload files**, pick one or many files (figures, `.bib`, `.cls`, `.sty`…), optionally type a **destination folder** like `figures`, then press **Add uploaded files**.
 
-### 5. Choose the LaTeX engine and timeout
+Everything appears in the **File tree**, with your main document tagged <code>MAIN</code>.
 
-Use the sidebar's **Compiler settings**:
+</td>
+</tr>
+</table>
 
-- `pdfLaTeX` — a common choice for traditional LaTeX documents.
-- `XeLaTeX` — useful for Unicode and system/OpenType font workflows.
-- `LuaLaTeX` — useful for Lua-based and modern font workflows.
+### 3️⃣ Pick your main document
 
-Set **Compile timeout** as needed. The available range is 60 to 900 seconds. A longer timeout gives complex documents more time, but it does not fix missing files, invalid LaTeX commands, or package errors.
+Use the **Main document** dropdown above the editor. The Studio automatically picks `main.tex` or `paper.tex` if it finds one.
 
-### 6. Compile and inspect the result
+### 4️⃣ Write
 
-1. Select **⚙️ Compile PDF**.
-2. Wait for the local compilation to finish.
-3. If successful, use **PDF preview** to inspect the output.
-4. Select **⬇️ Download compiled PDF** to save the result.
-5. If compilation fails, expand **Compilation log** and inspect the reported error and source line.
+Type in the dark source pane. The badge in its corner shows **● Saved** or **● Unsaved changes**.
 
-### 7. Export your project
+| Action | How |
+|:--|:--|
+| Apply your edit | <kbd>Ctrl</kbd> + <kbd>Enter</kbd> |
+| Save to disk | **Save .tex changes** button |
+| Lazy option 😌 | Just press **Compile PDF**. It saves unsaved edits first. |
 
-Under **Export project**, select **Prepare project ZIP**, then **Download project ZIP**. The exported archive includes project files but excludes the temporary `.latex_cache` build directory.
+### 5️⃣ Compile
 
-## 📂 Where your files are stored
+Hit **▶ Compile PDF**. Then glance at the status line, which will be one of these two:
 
-The Docker Compose configuration mounts the local `workspace/` directory into the container. Projects are stored under:
+<p align="center">
+  <img src="Latex%20Studio/assets/screenshots/status-ok.png" alt="Green status: Compilation completed successfully, pdfLaTeX, 3.9 s, main.tex" width="100%">
+  <img src="Latex%20Studio/assets/screenshots/status-fail.png" alt="Red status: Compilation failed, ./main.tex:16, LaTeX Error: File figures/missing-plot not found" width="100%">
+</p>
+
+🟢 **Green** means your PDF is ready in the preview. It also shows the engine, the build time and the file.
+🔴 **Red** means something went wrong, and the line points to the **file and line number** of the first error. The full **Compilation log** opens automatically below:
+
+<p align="center">
+  <img src="Latex%20Studio/assets/screenshots/build-log-error.png" alt="Compilation log ending with: main.tex:16 LaTeX Error: File figures/missing-plot not found" width="100%">
+</p>
+
+> In this example, line 16 refers to `figures/missing-plot`, which doesn't exist. Upload the image (or fix the path), compile again, and you're back to green. ✅
+
+### 6️⃣ Make room ↔️
+
+<table>
+<tr>
+<td width="34%" valign="top">
+<img src="Latex%20Studio/assets/screenshots/layout-popover.png" alt="Layout menu with Editor, Split and Preview views, an Editor width slider at 50% and a Pane height slider at 860 px" width="100%">
+</td>
+<td valign="top">
+
+The **Layout** menu in the toolbar has:
+
+- **View:** `Editor` · `Split` · `Preview`
+- **Editor width:** how much of Split view the source gets (20–80%)
+- **Pane height:** 480–1600 px for tall monitors
+
+💡 Collapse the sidebar with **«** for even more space.
+
+</td>
+</tr>
+</table>
+
+### 7️⃣ Give big documents more time ⏱️
+
+<p align="center">
+  <img src="Latex%20Studio/assets/screenshots/timeout-popover.png" alt="Compile timeout slider set to 300 seconds" width="70%">
+</p>
+
+The **⏱ 300 s** button sets the compile timeout, anywhere from **60 seconds to 15 minutes**. Heavy TikZ/PGFPlots figures or huge bibliographies may need more time. A longer timeout won't fix a genuine error, though. For that, read the red status line.
+
+### 8️⃣ Take it with you 📦
+
+| Want… | Do this |
+|:--|:--|
+| The PDF | **Download** in the preview bar |
+| The whole project | Sidebar → **Prepare project ZIP** → **Download project ZIP** |
+
+The exported ZIP leaves out the temporary `.latex_cache` build folder, so it stays small and clean.
+
+---
+
+## 📂 Where do my files live?
+
+On **your** disk, in a normal folder you can open, back up or sync however you like:
 
 ```text
 Latex Studio/
 └── workspace/
     └── projects/
         ├── Sample_Research_Project/
-        └── Your_Project_Name/
+        │   ├── main.tex
+        │   ├── references.bib
+        │   └── .latex_cache/        ← build artefacts (safe to delete)
+        └── My_Thesis/
 ```
 
-This is a bind-mounted directory, so files persist on your computer when the container stops or is recreated. You can back up the workspace using your normal file backup process or the application's ZIP export.
+Docker mounts this folder into the container, so files survive restarts, rebuilds and `docker compose down`.
 
-## ⚖️ Local vs. online LaTeX editors
+---
 
-Hosted editors are excellent for browser-first collaboration and quick access from multiple devices. The trade-off is that compilation takes place in an environment managed by the provider. Depending on the service, project size, and subscription tier, users may encounter compile-time quotas, resource limits, unavailable packages, or less control over the TeX installation. These are service- and plan-dependent constraints, not universal failures.
-
-Local LaTeX Studio is aimed at a different need: **control over the build environment and a persistent local project workspace.**
-
-| Consideration | Local LaTeX Studio | Hosted online editor |
-|---|---|---|
-| Where compilation runs | Your computer, inside Docker | Provider-managed infrastructure |
-| Internet connection | Needed for initial image build; not normally needed for local compiling afterward | Usually required for editing and compiling in the browser |
-| Compile resources | Uses resources available to your computer | Depends on provider infrastructure and plan |
-| Compile timeout | Configurable locally, up to 900 seconds in this app | Depends on provider and subscription tier |
-| TeX environment | Defined by the included Dockerfile; can be modified | Defined and maintained by the provider |
-| Project storage | Local workspace folder | Commonly cloud-hosted project storage |
-| Collaboration | Not included | Often a major strength of online editors |
-| Setup | Requires Docker and an initial image build | Usually starts directly in the browser |
-
-### Why use a local compiler?
-
-Large documents can involve many figures, bibliography passes, custom document classes, TikZ/PGFPlots diagrams, and other packages. In a hosted environment, the available resources and compilation limits are controlled by the service. When a project approaches those limits, a build may time out or become difficult to diagnose.
-
-With Local LaTeX Studio, the compile process runs in a Docker container on your machine. You can adjust the timeout, inspect the full available build log, and modify the TeX environment by changing the Dockerfile. This can be useful when working with complex academic papers, theses, technical reports, and figure-heavy documents.
-
-**A fair trade-off:** local compilation shifts responsibility to your computer. A large project may use substantial RAM, CPU, and disk space. You also manage your own package environment and backups. Online editors remain useful for collaboration and zero-setup access.
-
-## 🛠️ Troubleshooting
+## 🩺 When LaTeX gets moody (troubleshooting)
 
 <details>
-<summary><strong>Docker command is not recognized</strong></summary>
+<summary><b>😶 <code>docker: command not found</code> / "docker is not recognized"</b></summary>
 
-Install Docker Desktop / Docker Engine, restart your terminal, and verify `docker --version`. On Windows or macOS, make sure Docker Desktop is running.
+Docker isn't installed, or your terminal was opened before installing it. Install Docker (Step 1), **close and reopen** the terminal, and try `docker --version` again.
 </details>
 
 <details>
-<summary><strong>Cannot connect to the Docker daemon</strong></summary>
+<summary><b>🔌 "Cannot connect to the Docker daemon"</b></summary>
 
-Start Docker Desktop and wait until its engine is ready. Then retry `docker compose up --build`.
+Docker is installed but not running. Start **Docker Desktop**, wait for "Engine running", then rerun `docker compose up --build`.
 </details>
 
 <details>
-<summary><strong>Port 8501 is already in use</strong></summary>
+<summary><b>🚧 "Port 8501 is already allocated"</b></summary>
 
-Another process may be using port `8501`. Stop that process, or change the host-side port mapping in `docker-compose.yml`. For example, `8502:8501` makes the app available at `http://localhost:8502`.
-</details>
+Something else (maybe another Streamlit app) is using port 8501. Either stop it, or edit `docker-compose.yml`:
 
-<details>
-<summary><strong>LaTeX package or class file is missing</strong></summary>
-
-Check the compilation log for the missing `.sty` or `.cls` file. Add the required project-local file to the project, or extend the TeX package installation in the `Dockerfile` and rebuild the image with `docker compose up --build`. Not every CTAN package is guaranteed to be included in the current image.
-</details>
-
-<details>
-<summary><strong>Compilation timed out</strong></summary>
-
-Increase the **Compile timeout** slider (up to 900 seconds). If the document still times out, inspect the final lines of the build log and consider whether a figure, TikZ/PGFPlots operation, or repeated build step is unusually expensive.
-</details>
-
-<details>
-<summary><strong>PDF preview does not appear</strong></summary>
-
-Confirm that compilation completed successfully and that the PDF was generated. If the compile failed, resolve the first LaTeX error in the log and compile again.
-</details>
-
-<details>
-<summary><strong>My project disappeared</strong></summary>
-
-Confirm that you are using the same extracted `Latex Studio` directory. The persistent project data is in `Latex Studio/workspace/projects/`. Avoid deleting this directory if you want to retain your projects.
-</details>
-
-## 🗃️ Project structure
-
-```text
-Repository/
-│
-├── README.md
-│
-└── Latex Studio/
-    ├── app.py                 # Streamlit application
-    ├── Dockerfile             # Local Python + TeX Live environment
-    ├── docker-compose.yml     # App service and persistent workspace mount
-    ├── requirements.txt       # Python dependencies
-    ├── .dockerignore
-    ├── README.txt             # Original quick-start notes
-    ├── starter_project/       # Fictional sample manuscript and bibliography
-    ├── assets/
-    │   ├── interface-overview.png
-    │   ├── workflow-demo.gif
-    │   └── screenshots/       # Add real app screenshots here
-    └── workspace/             # Created automatically for local projects
+```yaml
+ports:
+  - "8502:8501"   # then open http://localhost:8502
 ```
+</details>
 
-## ☁️ Publish this project on GitHub
+<details>
+<summary><b>🐌 The first build takes forever</b></summary>
 
-The intended repository layout is simple: **one `README.md` at the repository root and the complete application inside `Latex Studio/`.**
+That's normal. It's downloading several GB of TeX Live. It only happens once. If it fails halfway, check your internet connection and disk space, then run `docker compose up --build` again. Docker reuses any build steps that already finished.
+</details>
 
-### Method A — Upload through the GitHub website
+<details>
+<summary><b>📦 <code>File 'something.sty' not found</code></b></summary>
 
-1. Sign in to [GitHub](https://github.com/).
-2. Select **New repository**.
-3. Enter a repository name, for example `Local-LaTeX-Studio`.
-4. Choose **Public** or **Private**.
-5. Create the repository. Do not add a second README if you are uploading the prepared project folder.
-6. On the empty repository page, select **Add file → Upload files**.
-7. Drag in the root `README.md` and the entire `Latex Studio` folder (including its subfolders and files).
-8. Add a commit message, such as `Initial release of Local LaTeX Studio`.
-9. Select **Commit changes**.
+The image includes a broad set of TeX Live collections (latex-extra, science, publishers, fonts, bibtex-extra, biber…), but not every CTAN package. Two fixes:
 
-GitHub's browser uploader may be awkward for large folders or many files. If it does not preserve the folder structure as expected, use Git instead.
+1. **Quick:** upload the missing `.sty` / `.cls` file into your project.
+2. **Permanent:** add the relevant `texlive-*` package to the `Dockerfile`, then `docker compose up --build`.
+</details>
 
-### Method B — Upload with Git (recommended)
+<details>
+<summary><b>⏰ "Compilation exceeded the … second local timeout"</b></summary>
 
-Open a terminal in the prepared repository root — the folder containing `README.md` and `Latex Studio/` — and run:
+Raise the timeout with the **⏱** button (up to 900 s). If it still times out, look at the last lines of the log to see which figure or step is grinding.
+</details>
+
+<details>
+<summary><b>🤔 I fixed the error but it still fails / the log says "Nothing to do"</b></summary>
+
+`latexmk` caches results in `.latex_cache`. If it seems stuck on an old error, delete the project's `.latex_cache` folder (in `workspace/projects/<your project>/`) and compile again.
+</details>
+
+<details>
+<summary><b>🫥 The preview is blank</b></summary>
+
+The preview only shows up after a **successful** build. Check the status line. If it's red, fix the first error and compile again. If it's green but blank, click **Open** in the preview bar to view the PDF in a new tab.
+</details>
+
+<details>
+<summary><b>👻 My projects disappeared!</b></summary>
+
+Make sure you launched from the **same** `Latex Studio` folder as before. Projects live in `Latex Studio/workspace/projects/`. A fresh download in a different folder starts with an empty workspace.
+</details>
+
+---
+
+## ❓ FAQ
+
+<details>
+<summary><b>Do I need to install LaTeX myself?</b></summary>
+
+Nope. The Docker image brings its own TeX Live. That's the whole point. 😄
+</details>
+
+<details>
+<summary><b>Does it work offline?</b></summary>
+
+Yes, once the first build is done. Docker needs the internet only to download the image ingredients the first time.
+</details>
+
+<details>
+<summary><b>Can I run it without Docker?</b></summary>
+
+Yes, if you already have a TeX distribution that includes `latexmk` (e.g. TeX Live) and Python 3.10 or newer:
 
 ```bash
-git init
-git branch -M main
-git add README.md "Latex Studio"
-git commit -m "Initial release: Local LaTeX Studio"
-git remote add origin https://github.com/<YOUR-USERNAME>/<YOUR-REPOSITORY>.git
-git push -u origin main
+cd "Latex Studio"
+pip install -r requirements.txt
+streamlit run app.py
 ```
 
-Replace `<YOUR-USERNAME>` and `<YOUR-REPOSITORY>` with your actual GitHub details. If Git prompts for authentication, follow GitHub's current authentication flow (for example, browser-based sign-in or a configured SSH key).
+Docker is still recommended, because it guarantees the same TeX setup on every machine. Without Docker, missing packages are up to your local TeX install.
+</details>
 
-### Before pushing
+<details>
+<summary><b>How is this different from Overleaf?</b></summary>
 
-- [ ] Confirm `README.md` is at the repository root.
-- [ ] Confirm all application files are inside `Latex Studio/`.
-- [ ] Add real screenshots if you want the README to show the actual running interface.
-- [ ] Do not upload private manuscripts, credentials, tokens, or personal data.
-- [ ] Do not upload generated workspaces or large temporary build caches unless you intentionally want them in the repository.
-- [ ] Check that the starter project files are appropriate to publish and that you have permission to redistribute them.
+| | 🏠 Local LaTeX Studio | ☁️ Hosted editors |
+|:--|:--|:--|
+| Where it compiles | Your computer | The provider's servers |
+| Compile time limit | You choose (up to 15 min) | Depends on the provider and plan |
+| TeX environment | Yours to change (`Dockerfile`) | Managed by the provider |
+| Your files | A folder on your disk | In the cloud |
+| Collaboration | ✗ | ✓ Usually their superpower |
+| Setup | Docker + one command | None |
 
-## 🔐 Limitations and security
+They're great tools. This one is for when you want control.
+</details>
 
-- This is a **local workspace**, not a full Overleaf clone.
-- It does not currently provide real-time collaboration, Git integration inside the UI, cloud synchronization, or rich-text visual editing.
-- The application is configured for local access through port `8501`. Do not expose it directly to the public internet without adding appropriate authentication, authorization, and deployment security controls.
-- Project uploads and compilation should be treated with care. Only import project archives and source files you trust.
-- The included TeX environment is broad but not exhaustive. A document may still require additional TeX packages or project-specific files.
-- The included starter project is fictional and uses synthetic data and placeholder references for demonstration only; replace its contents before using it for real research.
+<details>
+<summary><b>Can I put it on a server and share it?</b></summary>
+
+Please don't expose it directly to the internet. There's **no login or authentication**, and it compiles whatever it's given. It's designed for `localhost`.
+</details>
+
+---
+
+## 🗂️ What's in the box
+
+```text
+.
+├── README.md                  ← you are here 👋
+├── docs/
+│   └── index.html             ← a landing page (ready for GitHub Pages)
+└── Latex Studio/
+    ├── app.py                 ← the Streamlit app
+    ├── styles.css             ← the look & feel
+    ├── pdf_viewer.html        ← the PDF preview toolbar
+    ├── Dockerfile             ← Ubuntu 24.04 + TeX Live + latexmk + Python
+    ├── docker-compose.yml     ← port 8501 + the workspace/ mount
+    ├── requirements.txt
+    ├── .streamlit/config.toml ← theme
+    ├── starter_project/       ← the fictional sample paper
+    ├── assets/screenshots/    ← the images in this README
+    └── workspace/             ← created on first run; your projects live here
+```
+
+> 🌐 **Bonus:** `docs/index.html` is a stand-alone landing page. Turn on **Settings → Pages → Deploy from branch → `/docs`** to host it on GitHub Pages.
+
+---
+
+## 🔐 Good to know
+
+- 🏠 **Local only.** No authentication. Keep it on `localhost`.
+- 📁 **Only import ZIPs you trust.** Unsafe paths and symlinks are rejected, but you're still compiling someone else's code, so treat unknown sources with care.
+- 🧪 **The sample project is fiction.** The author, institution, data and references are invented. Replace them before real use.
+- 🧰 **Broad but not exhaustive TeX.** Some niche packages may need adding to the `Dockerfile`.
 
 ## 🤝 Contributing
 
-Suggestions, bug reports, and improvements are welcome. When reporting a compilation issue, include:
+Found a bug, or have a LaTeX project that won't compile? Open an issue and include:
 
-- Operating system and Docker version.
-- Selected LaTeX engine.
-- The first meaningful error from the compilation log.
-- A minimal example project that reproduces the issue (remove private or confidential content first).
+- your OS and `docker --version`
+- the engine you picked
+- the **first** error from the log (the red status line is a great start)
+- a minimal example project, with anything private removed
 
 ## 📜 License
 
-No license file is currently included. Until a license is added, do not assume that the source code or bundled starter-project assets are licensed for unrestricted reuse or redistribution. Add a `LICENSE` file before publishing if you want to grant others explicit reuse permissions.
+No license has been chosen yet. Until a `LICENSE` file is added, all rights are reserved by the author. If you'd like others to reuse this, [choosealicense.com](https://choosealicense.com/) makes picking one painless.
 
 ---
 
 <div align="center">
 
-**Write locally. Compile locally. Stay in control.**
+**Write locally. Compile locally. Sleep soundly.** 😴📄
 
-Made for researchers, students, engineers, and anyone who works with LaTeX.
+<sub>Made with ☕ and an unreasonable number of <code>\begin{document}</code>s, for researchers, students, engineers and everyone who's ever fought a compile timeout.</sub>
 
 </div>

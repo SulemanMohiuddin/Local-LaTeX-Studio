@@ -4,6 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 python3-pip python3-venv \
     latexmk texlive-latex-base texlive-latex-recommended texlive-latex-extra \
     texlive-fonts-recommended texlive-publishers \
+    texlive-xetex texlive-luatex \
     texlive-science texlive-bibtex-extra biber \
     ghostscript cm-super ca-certificates \
     && rm -rf /var/lib/apt/lists/*

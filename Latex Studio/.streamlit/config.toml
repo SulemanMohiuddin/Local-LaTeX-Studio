@@ -1,0 +1,16 @@
+# Local LaTeX Studio — "Editorial Academic Precision" theme.
+# Base colours live here; typography and fine detail live in styles.css.
+[theme]
+base = "light"
+primaryColor = "#1B5E3A"
+backgroundColor = "#FAF9F6"
+secondaryBackgroundColor = "#F3F1EC"
+textColor = "#141413"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+showSidebarNavigation = false
+
+[browser]
+gatherUsageStats = false
